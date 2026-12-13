@@ -1,0 +1,97 @@
+body {
+  margin: 0;
+  background: #281e15;
+}
+
+.room {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.painting {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Limit the crop to the area containing both signs, chair and drawer. */
+  max-height: 62.5vw;
+  max-width: 240vh;
+  max-width: 240dvh;
+  object-fit: cover;
+  object-position: center 66%;
+}
+
+.portrait-prompt {
+  display: none;
+}
+
+/* Outside 8:5 to 12:5, extend the room's colors behind the painting. */
+@media (max-aspect-ratio: 8/5), (min-aspect-ratio: 12/5) {
+  .room::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url("assets/fern-study.jpg") center / cover;
+    filter: blur(20px) brightness(35%);
+  }
+
+  .painting {
+    box-shadow: 0 0 0 1px #e8c58680, 0 0 32px #150d0999;
+  }
+}
+
+@media (orientation: portrait) {
+  .room {
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-content: safe center;
+    gap: clamp(1rem, 5vh, 3rem);
+    overflow-y: auto;
+  }
+
+  .painting {
+    height: auto;
+  }
+
+  .window-prompt {
+    display: block;
+  }
+
+  .portrait-prompt {
+    padding: 0 1rem env(safe-area-inset-bottom);
+    text-align: center;
+    font: clamp(1rem, 2.4vw, 1.25rem) / 1.5 Georgia, serif;
+    color: #ecd9bb;
+  }
+
+  .portrait-prompt svg {
+    display: block;
+    width: 3rem;
+    margin: 0 auto 0.75rem;
+    color: #f0c787;
+  }
+
+  .portrait-prompt p {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.625rem, 5vw, 2.5rem);
+    line-height: 1.2;
+    color: #fff4dd;
+  }
+}
+
+/* A narrow window alone doesn't mean the device can rotate. */
+@media (orientation: portrait) and (pointer: coarse) {
+  .window-prompt {
+    display: none;
+  }
+
+  .rotate-prompt {
+    display: block;
+  }
+}

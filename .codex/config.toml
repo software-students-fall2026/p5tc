@@ -1,0 +1,57 @@
+default_permissions = "p5tc"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+
+[shell_environment_policy]
+inherit = "core"
+ignore_default_excludes = false
+
+[permissions.p5tc]
+extends = ":workspace"
+
+[permissions.p5tc.filesystem]
+glob_scan_max_depth = 12
+"~/.ssh" = "deny"
+"~/.aws" = "deny"
+"~/.docker/config.json" = "deny"
+"~/.config/gh" = "deny"
+"~/.netrc" = "deny"
+"~/.git-credentials" = "deny"
+"~/.codex/auth.json" = "deny"
+"~/.npmrc" = "deny"
+"~/.pypirc" = "deny"
+
+[permissions.p5tc.filesystem.":workspace_roots"]
+"**/*.env" = "deny"
+"**/.env*" = "deny"
+"**/*.env.*" = "deny"
+"**/*.pem" = "deny"
+"**/*.key" = "deny"
+"**/.netrc" = "deny"
+"**/.git-credentials" = "deny"
+"**/.npmrc" = "deny"
+"**/.pypirc" = "deny"
+"**/credentials*" = "deny"
+"**/secrets*" = "deny"
+"**/secrets/**" = "deny"
+"**/.secrets*" = "deny"
+"**/.secrets/**" = "deny"
+
+# Keep the instructor's files readable by their hooks.
+".automations" = "read"
+".githooks" = "read"
+".github/hooks" = "read"
+".github/workflows/event-logger.yml" = "read"
+".claude/settings.json" = "read"
+".cursor/hooks.json" = "read"
+
+[permissions.p5tc.network]
+enabled = false
+
+# Check the branch and options that literal prefixes cannot match.
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = 'python3 -I "$(git rev-parse --show-toplevel)/.codex/git_guard.py"'

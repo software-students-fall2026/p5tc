@@ -1,0 +1,53 @@
+# A force flag or a +refspec can appear after the remote. Reserve pushes for people.
+protected = ["push", "send-pack", "rebase", "pull", "reset", "update-ref",
+             "filter-branch", "filter-repo", "replace"]
+global_options = ["--no-pager", "--paginate", "-p", "--no-optional-locks", "--bare"]
+
+prefix_rule(
+    pattern = ["git", protected],
+    decision = "forbidden",
+    justification = "Protect shared history. Fetch and merge instead of rebasing. Leave pushes to the supervisor.",
+    match = ["git rebase main", "git pull --rebase", "git push -f", "git push origin +HEAD:main",
+             "git push origin agents --force-with-lease", "git reset --hard HEAD~1"],
+    not_match = ["git status", "git diff", "git fetch", "git merge main"],
+)
+
+prefix_rule(
+    pattern = ["git", global_options, protected],
+    decision = "forbidden",
+    justification = "Global options do not change the Git policy.",
+)
+
+# Prefix rules cannot skip a variable path or config value.
+prefix_rule(
+    pattern = ["git", ["-c", "-C", "--git-dir", "--work-tree", "--config-env", "--namespace"]],
+    decision = "forbidden",
+    justification = "Run Git directly in the intended checkout without overrides.",
+)
+
+# PreToolUse also checks flags that appear later in the command.
+def option_rules(prefix):
+    prefix_rule(
+        pattern = prefix + [["branch", "tag", "checkout", "switch"],
+                            ["-f", "--force", "-B", "-C", "-D", "-M", "--force-create"]],
+        decision = "forbidden",
+        justification = "Create a new branch or tag without overwriting an existing one.",
+    )
+    prefix_rule(
+        pattern = prefix + ["commit", ["--amend", "--no-verify", "-n"]],
+        decision = "forbidden",
+        justification = "Make a new single-line commit with hooks enabled.",
+    )
+    prefix_rule(
+        pattern = prefix + ["merge", "--no-verify"],
+        decision = "forbidden",
+        justification = "Keep Git hooks enabled during merges.",
+    )
+    prefix_rule(
+        pattern = prefix + ["commit"],
+        decision = "prompt",
+        justification = "Check the branch, options and staged diff before granting access.",
+    )
+
+option_rules(["git"])
+option_rules(["git", global_options])

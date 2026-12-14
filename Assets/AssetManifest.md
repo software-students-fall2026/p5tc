@@ -1,0 +1,19 @@
+| Asset ID | File | Role | Workflow |
+| --- | --- | --- | --- |
+| naturalist_atlas | naturalist_atlas_concept_v001.png | concept | review |
+| field_journal | field_journal_concept_v001.png | concept | review |
+| ecological_network | ecological_network_concept_v001.png | concept | review |
+| botanical_archive | botanical_archive_concept_v001.png | concept | review |
+| hall | hall_background_v001.png | background | review |
+| naturalist | naturalist_sprite_v001.png | sprite | review |
+| plaque | plaque_ui_panel_v001.png | ui_panel | review |
+| paper | paper_background_v001.png | background | review |
+| lantern_fox | lantern_fox_portrait_v001.png | portrait | review |
+| glimmer_moth | glimmer_moth_portrait_v001.png | portrait | review |
+| tide_whale | tide_whale_portrait_v001.png | portrait | review |
+| reef_drake | reef_drake_portrait_v001.png | portrait | review |
+| cloud_stag | cloud_stag_portrait_v001.png | portrait | review |
+| frost_lynx | frost_lynx_portrait_v001.png | portrait | review |
+| reed_otter | reed_otter_portrait_v001.png | portrait | review |
+| petal_deer | petal_deer_portrait_v001.png | portrait | review |
+| unknown | unknown_portrait_v001.png | portrait | review |

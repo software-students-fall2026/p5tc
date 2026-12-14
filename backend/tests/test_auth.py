@@ -1,0 +1,127 @@
+"""Two independent sessions, with shared read access and isolated writes."""
+
+import unittest
+
+import mongomock
+
+from backend.app import create_app
+
+class AccessTests(unittest.TestCase):
+    """Use the real Flask routes, cookies, CSRF checks and mock database."""
+
+    def setUp(self):
+        self.db = mongomock.MongoClient().archives
+        app = create_app(self.db)
+        app.testing = True
+        self.a, self.b = app.test_client(), app.test_client()
+        self.signup(self.a, "PlayerA")
+        self.signup(self.b, "PlayerB")
+
+    @staticmethod
+    def token(client):
+        with client.session_transaction() as state:
+            return state["csrf"]
+
+    def signup(self, client, name):
+        self.assertEqual(client.get("/auth/signup").status_code, 200)
+        response = client.post("/auth/signup", data=dict(
+            username=name, password="test-only", confirm="test-only", csrf=self.token(client)))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(client.get("/api/archive").status_code, 200)
+
+    def write(self, client, data, key="", revision=1):
+        return client.open("/api/creatures" + ("/" + key if key else ""),
+                           method="PUT" if key else "POST", json=data,
+                           headers={"X-CSRF-Token": self.token(client),
+                                    "X-Revision": str(revision)})
+
+    def create(self, client, name):
+        payload = {
+            "name": name,
+            "habits": "Studies",
+            "description": "Notes",
+            "habitat": "River",
+            "tags": "",
+            "portrait": "unknown_portrait_v001.png",
+            "links": [],
+        }
+        result = self.write(client, payload)
+        self.assertEqual(result.status_code, 201)
+        return result.json["key"], payload
+
+    def test_two_directions_are_independent(self):
+        a, first = self.create(self.a, "Amber")
+        c, second = self.create(self.b, "Copper")
+        self.assertEqual(self.write(self.b, first, a).status_code, 403)
+        self.assertEqual(self.write(self.a, first, "lantern_fox").status_code, 403)
+        first["links"] = [dict(target=c, description="")]
+        self.assertEqual(self.write(self.a, first, a).status_code, 200)
+        second["links"] = [dict(target=a, description="Returns in winter")]
+        self.assertEqual(self.write(self.b, second, c).status_code, 200)
+        first["links"][0]["description"] = "Travels south"
+        self.assertEqual(self.write(self.a, first, a, 2).status_code, 200)
+        self.assertEqual(self.write(self.a, first, a, 2).status_code, 409)
+        reader = self.a.application.test_client()
+        self.signup(reader, "PlayerC")
+        rows = {row["id"]: row for row in reader.get("/api/archive").json["items"]}
+        self.assertEqual(rows[a]["outgoing"][0]["description"], "Travels south")
+        self.assertEqual(rows[a]["outgoing"][0]["creator_id"], rows[a]["creator_id"])
+        self.assertNotEqual(rows[c]["creator_id"], rows[a]["creator_id"])
+        first["links"][0]["description"] = ""
+        self.assertEqual(self.write(self.a, first, a, 3).status_code, 200)
+        self.assertEqual(self.db.creatures.find_one({"_id": a})["outgoing"][0]["description"], "")
+        first["links"] = []
+        self.assertEqual(self.write(self.a, first, a, 4).status_code, 200)
+        self.assertFalse(self.db.creatures.find_one({"_id": a})["outgoing"])
+        reverse = self.db.creatures.find_one({"_id": c})["outgoing"][0]
+        self.assertEqual(reverse["description"], "Returns in winter")
+
+    def test_same_author_and_invalid_changes(self):
+        a, body = self.create(self.a, "Ash")
+        b, _ = self.create(self.a, "Birch")
+        pair = dict(target=b, description="")
+        for links in [[pair, pair], [dict(pair, target=a)], [dict(pair, target="invalid")],
+                      [dict(pair, creator_id="other")], [dict(pair, type="migration")]]:
+            self.assertEqual(self.write(self.a, dict(body, links=links), a).status_code, 422)
+        self.assertEqual(self.write(self.a, dict(body, creator_id="other"), a).status_code, 422)
+        self.assertEqual(self.write(self.a, dict(body, links=[pair]), a).status_code, 200)
+        self.assertEqual(self.write(self.a, body, "missing").status_code, 404)
+
+    def test_session_and_csrf(self):
+        self.assertEqual(self.a.get("/api/session").status_code, 204)
+        self.assertEqual(self.a.get("/").location, "/game/")
+        self.assertEqual(self.a.post("/auth/logout").status_code, 403)
+        self.assertEqual(self.a.post("/auth/logout", headers={
+            "X-CSRF-Token": self.token(self.a)}).status_code, 200)
+        self.assertEqual(self.a.get("/api/archive").status_code, 401)
+        self.assertEqual(self.a.get("/").location, "/auth/login")
+        self.a.get("/auth/login")
+        data = dict(username="PlayerA", password="test-only", csrf=self.token(self.a))
+        for patch in [dict(username="!"), dict(password="123"), dict(password="bad-password")]:
+            self.assertEqual(self.a.post("/auth/login", data={**data, **patch}).status_code, 400)
+        for confirm in ["bad", "test-only"]:
+            self.assertEqual(self.a.post("/auth/signup", data=dict(data, confirm=confirm)).status_code, 400)
+        self.assertEqual(self.a.post("/auth/login", data=data).status_code, 302)
+        self.assertNotIn("password_hash", self.a.get("/api/archive").text)
+
+    def test_root_renders_sign_in_and_flows_to_game(self):
+        """Show the rendered form at the public entry until sign-in succeeds."""
+        visitor = self.a.application.test_client()
+        page = visitor.get("/", follow_redirects=True)
+        self.assertEqual(page.request.path, "/auth/login")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Enter the study", page.text)
+        self.assertIn('href="/auth/signup"', page.text)
+        self.assertNotIn('name="confirm"', page.text)
+        self.assertNotIn("{{", page.text)
+        self.assertNotIn("{%", page.text)
+        signup = visitor.get("/auth/signup")
+        self.assertIn('name="confirm"', signup.text)
+        self.assertIn("Register</button>", signup.text)
+        login = visitor.post("/auth/login", data={
+            "username": "PlayerA",
+            "password": "test-only",
+            "csrf": self.token(visitor),
+        })
+        self.assertEqual(login.location, "/game/")
+        self.assertEqual(visitor.get("/").location, "/game/")

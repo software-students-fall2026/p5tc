@@ -1,0 +1,40 @@
+services:
+  game-client:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /usr/share/nginx/html/game/app.js && wget -q -O /dev/null http://127.0.0.1:8000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    depends_on:
+      backend:
+        condition: service_healthy
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ARCHIVE_STORE: ${ARCHIVE_STORE:-mock}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/auth/login', timeout=3)"]
+      interval: 5s
+      retries: 12
+    depends_on:
+      mongodb:
+        condition: service_healthy
+        required: false
+  mongodb:
+    image: mongo:8
+    profiles: ["mongo"]
+    volumes:
+      - archives:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 12
+volumes:
+  archives:

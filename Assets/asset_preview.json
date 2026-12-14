@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "title": "Assets · 资产预览",
+  "scope": "all",
+  "items": [
+    {
+      "asset_id": "naturalist_atlas",
+      "file": "naturalist_atlas_concept_v001.png",
+      "path": "dataconcept/final/naturalist_atlas_concept_v001.png"
+    },
+    {
+      "asset_id": "field_journal",
+      "file": "field_journal_concept_v001.png",
+      "path": "dataconcept/final/field_journal_concept_v001.png"
+    },
+    {
+      "asset_id": "ecological_network",
+      "file": "ecological_network_concept_v001.png",
+      "path": "dataconcept/final/ecological_network_concept_v001.png"
+    },
+    {
+      "asset_id": "botanical_archive",
+      "file": "botanical_archive_concept_v001.png",
+      "path": "dataconcept/final/botanical_archive_concept_v001.png"
+    },
+    {
+      "asset_id": "hall",
+      "file": "hall_background_v001.png",
+      "path": "lobby/final/hall_background_v001.png"
+    },
+    {
+      "asset_id": "naturalist",
+      "file": "naturalist_sprite_v001.png",
+      "path": "character/final/naturalist_sprite_v001.png"
+    },
+    {
+      "asset_id": "plaque",
+      "file": "plaque_ui_panel_v001.png",
+      "path": "ui/final/plaque_ui_panel_v001.png"
+    },
+    {
+      "asset_id": "paper",
+      "file": "paper_background_v001.png",
+      "path": "ui/final/paper_background_v001.png"
+    },
+    {
+      "asset_id": "lantern_fox",
+      "file": "lantern_fox_portrait_v001.png",
+      "path": "creatures/final/lantern_fox_portrait_v001.png"
+    },
+    {
+      "asset_id": "glimmer_moth",
+      "file": "glimmer_moth_portrait_v001.png",
+      "path": "creatures/final/glimmer_moth_portrait_v001.png"
+    },
+    {
+      "asset_id": "tide_whale",
+      "file": "tide_whale_portrait_v001.png",
+      "path": "creatures/final/tide_whale_portrait_v001.png"
+    },
+    {
+      "asset_id": "reef_drake",
+      "file": "reef_drake_portrait_v001.png",
+      "path": "creatures/final/reef_drake_portrait_v001.png"
+    },
+    {
+      "asset_id": "cloud_stag",
+      "file": "cloud_stag_portrait_v001.png",
+      "path": "creatures/final/cloud_stag_portrait_v001.png"
+    },
+    {
+      "asset_id": "frost_lynx",
+      "file": "frost_lynx_portrait_v001.png",
+      "path": "creatures/final/frost_lynx_portrait_v001.png"
+    },
+    {
+      "asset_id": "reed_otter",
+      "file": "reed_otter_portrait_v001.png",
+      "path": "creatures/final/reed_otter_portrait_v001.png"
+    },
+    {
+      "asset_id": "petal_deer",
+      "file": "petal_deer_portrait_v001.png",
+      "path": "creatures/final/petal_deer_portrait_v001.png"
+    },
+    {
+      "asset_id": "unknown",
+      "file": "unknown_portrait_v001.png",
+      "path": "creatures/final/unknown_portrait_v001.png"
+    }
+  ]
+}

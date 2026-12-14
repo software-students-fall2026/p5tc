@@ -1,0 +1,247 @@
+[
+  {
+    "id": "relation_1",
+    "source": "lantern_fox",
+    "target": "glimmer_moth",
+    "type": "symbiosis",
+    "description": "Tail light guides the moth, whose pollen refuels the fox."
+  },
+  {
+    "id": "relation_2",
+    "source": "lantern_fox",
+    "target": "glimmer_moth",
+    "type": "migration",
+    "description": "Both follow the autumn bloom south."
+  },
+  {
+    "id": "relation_3",
+    "source": "lantern_fox",
+    "target": "bark_badger",
+    "type": "shared_habitat",
+    "description": "Foxes shelter in empty badger dens."
+  },
+  {
+    "id": "relation_4",
+    "source": "bark_badger",
+    "target": "bell_wren",
+    "type": "symbiosis",
+    "description": "Wrens warn diggers of falling timber and glean exposed grubs."
+  },
+  {
+    "id": "relation_5",
+    "source": "bell_wren",
+    "target": "glimmer_moth",
+    "type": "predation",
+    "description": "Wrens catch moths in the morning mist."
+  },
+  {
+    "id": "relation_6",
+    "source": "lantern_fox",
+    "target": "bell_wren",
+    "type": "shared_habitat",
+    "description": "Both rest in the crowns of fallen cedars."
+  },
+  {
+    "id": "relation_7",
+    "source": "cloud_stag",
+    "target": "frost_lynx",
+    "type": "shared_habitat",
+    "description": "Both follow the spring line above the pass."
+  },
+  {
+    "id": "relation_8",
+    "source": "frost_lynx",
+    "target": "slate_hare",
+    "type": "predation",
+    "description": "Lynxes hear hares tapping under snow."
+  },
+  {
+    "id": "relation_9",
+    "source": "cloud_stag",
+    "target": "kite_ram",
+    "type": "migration",
+    "description": "The two herds cross the high pass together."
+  },
+  {
+    "id": "relation_10",
+    "source": "slate_hare",
+    "target": "kite_ram",
+    "type": "symbiosis",
+    "description": "Hares sound the alarm while rams uncover grass."
+  },
+  {
+    "id": "relation_11",
+    "source": "cloud_stag",
+    "target": "slate_hare",
+    "type": "shared_habitat",
+    "description": "Hares drink from pools fed by the stag."
+  },
+  {
+    "id": "relation_12",
+    "source": "frost_lynx",
+    "target": "kite_ram",
+    "type": "predation",
+    "description": "Young rams are vulnerable at landing sites."
+  },
+  {
+    "id": "relation_13",
+    "source": "reed_otter",
+    "target": "glass_newt",
+    "type": "symbiosis",
+    "description": "Newts clear nest parasites in return for shelter."
+  },
+  {
+    "id": "relation_14",
+    "source": "ink_heron",
+    "target": "glass_newt",
+    "type": "predation",
+    "description": "Herons track the light from newt crests."
+  },
+  {
+    "id": "relation_15",
+    "source": "ink_heron",
+    "target": "chime_carp",
+    "type": "predation",
+    "description": "Herons wait at the spawning shallows."
+  },
+  {
+    "id": "relation_16",
+    "source": "reed_otter",
+    "target": "chime_carp",
+    "type": "shared_habitat",
+    "description": "Carp lay eggs in the floating reed roots."
+  },
+  {
+    "id": "relation_17",
+    "source": "glass_newt",
+    "target": "chime_carp",
+    "type": "shared_habitat",
+    "description": "Both overwinter in deep pools."
+  },
+  {
+    "id": "relation_18",
+    "source": "reed_otter",
+    "target": "ink_heron",
+    "type": "shared_habitat",
+    "description": "Both build along the inside bend."
+  },
+  {
+    "id": "relation_19",
+    "source": "tide_whale",
+    "target": "reef_drake",
+    "type": "symbiosis",
+    "description": "Whales carry drake larvae and adults clean their skin."
+  },
+  {
+    "id": "relation_20",
+    "source": "tide_whale",
+    "target": "sail_ray",
+    "type": "migration",
+    "description": "Rays follow whale songs out to sea."
+  },
+  {
+    "id": "relation_21",
+    "source": "reef_drake",
+    "target": "pearl_crab",
+    "type": "symbiosis",
+    "description": "Crabs polish the coral that shelters them."
+  },
+  {
+    "id": "relation_22",
+    "source": "sail_ray",
+    "target": "pearl_crab",
+    "type": "predation",
+    "description": "Rays sift for crabs in soft sand."
+  },
+  {
+    "id": "relation_23",
+    "source": "reef_drake",
+    "target": "sail_ray",
+    "type": "shared_habitat",
+    "description": "Rays sleep in sheltered reef channels."
+  },
+  {
+    "id": "relation_24",
+    "source": "tide_whale",
+    "target": "pearl_crab",
+    "type": "shared_habitat",
+    "description": "Both feed near the tidal shelf."
+  },
+  {
+    "id": "relation_25",
+    "source": "petal_deer",
+    "target": "honey_finch",
+    "type": "symbiosis",
+    "description": "Finches carry pollen between flowering antlers."
+  },
+  {
+    "id": "relation_26",
+    "source": "petal_deer",
+    "target": "velvet_mole",
+    "type": "shared_habitat",
+    "description": "Deer graze above warm mole tunnels."
+  },
+  {
+    "id": "relation_27",
+    "source": "honey_finch",
+    "target": "sun_skipper",
+    "type": "shared_habitat",
+    "description": "Both drink from the noon bloom."
+  },
+  {
+    "id": "relation_28",
+    "source": "velvet_mole",
+    "target": "sun_skipper",
+    "type": "symbiosis",
+    "description": "Moles warm bulbs pollinated by skippers."
+  },
+  {
+    "id": "relation_29",
+    "source": "petal_deer",
+    "target": "sun_skipper",
+    "type": "symbiosis",
+    "description": "Skippers pollinate the buds that feed them."
+  },
+  {
+    "id": "relation_30",
+    "source": "honey_finch",
+    "target": "velvet_mole",
+    "type": "shared_habitat",
+    "description": "Finches forage along flowering tunnel rings."
+  },
+  {
+    "id": "relation_31",
+    "source": "cloud_stag",
+    "target": "petal_deer",
+    "type": "ancestry",
+    "description": "Both antler shapes occur in ancient hillside fossils."
+  },
+  {
+    "id": "relation_32",
+    "source": "glimmer_moth",
+    "target": "sun_skipper",
+    "type": "ancestry",
+    "description": "Their wing veins share a distinctive fork."
+  },
+  {
+    "id": "relation_33",
+    "source": "chime_carp",
+    "target": "tide_whale",
+    "type": "migration",
+    "description": "The carp run coincides with the return of the whales."
+  },
+  {
+    "id": "relation_34",
+    "source": "bark_badger",
+    "target": "velvet_mole",
+    "type": "ancestry",
+    "description": "The same spiral claw occurs in both digging families."
+  },
+  {
+    "id": "relation_35",
+    "source": "bell_wren",
+    "target": "ink_heron",
+    "type": "unknown",
+    "description": "A wren call sometimes precedes the arrival of a heron."
+  }
+]

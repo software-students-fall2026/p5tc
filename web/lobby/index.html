@@ -5,15 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>The Fern Postern · Lobby</title>
   <link rel="stylesheet" href="lobby.css">
+  <script type="module" src="lobby.js"></script>
 </head>
 <body>
   <main class="room" aria-label="The Fern Postern lobby">
-    <img
-      class="painting"
-      src="assets/fern-study.jpg"
-      width="1672"
-      height="941"
-      alt="A sunlit fern terrarium stands between the Compose writing desk on the left and the Archive cabinet on the right.">
+    <div class="frame">
+      <div class="scene">
+        <img
+          class="painting"
+          src="assets/fern-study.jpg"
+          width="1672"
+          height="941"
+          alt="A sunlit fern terrarium stands between the Compose writing desk on the left and the Archive cabinet on the right.">
+        <canvas class="wizard" width="1152" height="1440"
+                role="img" aria-label="A young wizard in the study. Walk with WASD or the arrow keys."></canvas>
+      </div>
+    </div>
     <div class="portrait-prompt window-prompt">
       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7"
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

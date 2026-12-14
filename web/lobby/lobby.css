@@ -14,16 +14,43 @@ body {
   overflow: hidden;
 }
 
-.painting {
-  display: block;
+.frame {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   /* Limit the crop to the area containing both signs, chair and drawer. */
   max-height: 62.5vw;
   max-width: 240vh;
   max-width: 240dvh;
-  object-fit: cover;
-  object-position: center 66%;
+}
+
+/* Cover the frame with the whole scene so the wizard stays on the same tile. */
+.scene {
+  position: absolute;
+  width: max(100%, 100cqh * 1672 / 941);
+  left: 50%;
+  /* Only wide windows crop vertically. Follow the walker into the aisles. */
+  top: var(--focus, 78%);
+  transform: translate(-50%, calc(-1 * var(--focus, 78%)));
+}
+
+.painting {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wizard {
+  position: absolute;
+  /* Keep the original scale, with extra canvas above and below each stride. */
+  width: auto;
+  height: 75%;
+  --floor: calc(100% * 632 / 720);
+  transform-origin: 50% var(--floor);
+  transform: translate(-50%, calc(-1 * var(--floor))) scale(var(--perspective, 1));
+  pointer-events: none;
 }
 
 .portrait-prompt {
@@ -41,7 +68,7 @@ body {
     filter: blur(20px) brightness(35%);
   }
 
-  .painting {
+  .frame {
     box-shadow: 0 0 0 1px #e8c58680, 0 0 32px #150d0999;
   }
 }
@@ -55,8 +82,9 @@ body {
     overflow-y: auto;
   }
 
-  .painting {
+  .frame {
     height: auto;
+    aspect-ratio: 1672 / 941;
   }
 
   .window-prompt {

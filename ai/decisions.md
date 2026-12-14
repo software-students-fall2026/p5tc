@@ -40,6 +40,68 @@ from 8:5 to 12:5. Outside that range, Codex added blurred margins to keep
 both entrances visible. In portrait, a prompt below the full painting
 suggests turning the phone or tablet to landscape.
 
+### 2026-12-13 — Standing wizard (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 asked to keep the prototype’s latest proportions and leave
+movement, controls, and interactions for later PRs. The original study
+painting still shows tall boots. Codex kept the painted coat and drew
+the prototype’s fitted trousers and low Oxford shoes beneath it. Each
+sole anchors its own shadow.
+
+Codex drew the study pose once on a 960 × 1280 canvas to keep the
+watercolor details sharp. CSS scales and crops the wizard and room
+together. This keeps the feet on the same tile without the prototype’s
+moving camera. A separate pose sheet lets reviewers compare the five
+stances without adding controls to the lobby.
+
+### 2026-12-13 — Version B shoes (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 thought the shoes looked small for an adult and asked
+for a longer toe box with the heels, ankles, and leg proportions fixed.
+Codex first set `toeExtension` to `4.8`, adding about 7% to the original
+shoe length in profile.
+
+ShiqiWang1115 compared that version (A) with two further increases,
+3% (B) and 6% (C), and chose B. Codex changed `toeExtension` from
+`4.8` to `7.0`. The extra length ahead of the laces kept the wizard’s
+stance intact. ShiqiWang1115 reviewed the updated preview and confirmed
+the proportions looked right.
+
+### 2026-12-13 — Keyboard walking (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 asked to reuse the fern-prototype walk cycle, keep the
+current wizard and B shoes, and defer the joystick and interactions.
+Codex kept the painted poses and adapted the prototype's foot placement,
+arm swing and turns. A half-stride launch lets the longer toe roll
+before the trailing knee passes the hip. The shorter prototype launch
+made that knee pass too soon in the gait tests.
+
+Codex used the floor outline for both the moving wizard and the next
+footfall. Checking the body alone let a shoe reach onto the terrarium
+base. Wide windows also need to keep the trailing shoe in view as
+the wizard walks away. Releasing a key lets the step finish, while
+leaving the tab cancels movement immediately to prevent a stuck key.
+
+### 2026-12-14 — Review of keyboard walking (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 will handle human verification and asked Codex to
+prepare the draft without committing or pushing. Codex compared
+`walk` at `0f2978e` with the team’s `main` at `11a8b1c` on GitHub. The local
+`origin/main` still pointed to the room before the wizard was added.
+GitHub showed one merge commit and no file differences from the base
+of `walk`, so a local merge would add no changes to test.
+
+Codex kept the keyboard and drawing tests in Node’s built-in test
+runner. A controlled clock lets the tests interrupt a turn or a step
+at the same instant on every run. Checking only the final position
+would miss a sliding shoe or an extra frame after focus loss.
+
+All 17 lobby tests passed with 99.69% line coverage. A separate
+rendering check kept the head and shoes in view across 555 frames at
+12:5. Seven safeguard tests passed. The active sandbox blocked the
+dummy file setup for `test_secret_files`. Codex left the protections
+and test intact and recorded the blocked check separately.
+
 ## Agent safeguards — ShiqiWang1115
 
 ### 2026-12-11 — Why I chose Codex (ShiqiWang1115)
@@ -199,3 +261,33 @@ were removed. The course hooks and the earlier teammate lobby are retained.
 The specimen overview shares the page grid below the header. Each
 profile now shows its outgoing descriptions inline. The graph shows
 directions and links to specimens. Connection lines do not open pages.
+### 2026-12-13 — Permissions for the wizard chat (ShiqiWang1115 and Codex)
+
+The wizard chat started with Full Access. The checkout defaulted to
+`p5tc` once we brought in the safeguards from `main`, but the open chat
+kept its earlier permissions. Running individual checks in the sandbox
+would still leave other commands unrestricted.
+
+ShiqiWang1115 approved the Git guard in `/hooks` and switched the chat to
+`p5tc`. Codex verified the active turn uses workspace writes, blocks
+network access by default, and sends approval requests to ShiqiWang1115.
+Codex also confirmed that PreToolUse, Stop, and SessionEnd were trusted.
+We kept the instructor's recording hooks and the original transcripts intact.
+
+## Backend API — jessiezhang218
+
+### 2026-12-14 — API scope
+
+I split the API documentation into smaller PRs so the team
+can review the Creature model before finalizing the endpoints.
+
+### 2026-12-14 — Creature model
+
+I made name, appearance, and habitat required.
+I also considered supporting external image URLs only.
+
+The optional image_url supports both external URLs and local
+image paths so we can use our own illustrations without
+building an upload service.
+
+The MongoDB ID format still needs confirmation from Tony.

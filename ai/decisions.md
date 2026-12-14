@@ -132,3 +132,21 @@ ShiqiWang1115 approved the Git guard in `/hooks` and switched the chat to
 network access by default, and sends approval requests to ShiqiWang1115.
 Codex also confirmed that PreToolUse, Stop, and SessionEnd were trusted.
 We kept the instructor's recording hooks and the original transcripts intact.
+
+## Backend API — jessiezhang218
+
+### 2026-12-14 — API scope
+
+I split the API documentation into smaller PRs so the team
+can review the Creature model before finalizing the endpoints.
+
+### 2026-12-14 — Creature model
+
+I made name, appearance, and habitat required.
+I also considered supporting external image URLs only.
+
+The optional image_url supports both external URLs and local
+image paths so we can use our own illustrations without
+building an upload service.
+
+The MongoDB ID format still needs confirmation from Tony.

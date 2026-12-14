@@ -135,38 +135,18 @@ We kept the instructor's recording hooks and the original transcripts intact.
 
 ## Backend API — jessiezhang218
 
-### 2026-12-14 — Scope of the first backend PR
+### 2026-12-14 — API scope
 
-I initially planned to include the complete API contract in one
-pull request, covering the data model, endpoint specifications,
-request and response examples, and error handling.
+I split the API documentation into smaller PRs so the team
+can review the Creature model before finalizing the endpoints.
 
-After reviewing the proposed structure with Codex, I decided to
-limit the first PR to the API overview and Creature data model.
+### 2026-12-14 — Creature model
 
-This allows the frontend and database maintainers to review the
-shared data structure independently before I finalize the endpoint
-specifications. It also makes each pull request smaller and easier
-to review.
+I made name, appearance, and habitat required.
+I also considered supporting external image URLs only.
 
-The remaining API documentation and backend features will be
-developed on separate feature branches and submitted through
-subsequent pull requests.
+The optional image_url supports both external URLs and local
+image paths so we can use our own illustrations without
+building an upload service.
 
-### 2026-12-14 — Creature data model and image references
-
-I chose an eight-field Creature model with three required input
-fields: name, appearance, and habitat. Required fields must contain
-non-empty text after trimming whitespace.
-
-I decided to include an optional image_url field because the
-watercolor-style archive may display illustrations for individual
-creatures.
-
-I considered supporting only external image URLs. I chose to
-support both HTTP/HTTPS URLs and root-relative frontend asset
-paths so the team can also use its own illustrations without
-implementing an image upload service in the first version.
-
-The proposed MongoDB ObjectId format remains subject to
-confirmation with Tony, who is responsible for the database.
+The MongoDB ID format still needs confirmation from Tony.

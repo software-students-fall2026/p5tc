@@ -67,6 +67,41 @@ ShiqiWang1115 compared that version (A) with two further increases,
 stance intact. ShiqiWang1115 reviewed the updated preview and confirmed
 the proportions looked right.
 
+### 2026-12-13 — Keyboard walking (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 asked to reuse the fern-prototype walk cycle, keep the
+current wizard and B shoes, and defer the joystick and interactions.
+Codex kept the painted poses and adapted the prototype's foot placement,
+arm swing and turns. A half-stride launch lets the longer toe roll
+before the trailing knee passes the hip. The shorter prototype launch
+made that knee pass too soon in the gait tests.
+
+Codex used the floor outline for both the moving wizard and the next
+footfall. Checking the body alone let a shoe reach onto the terrarium
+base. Wide windows also need to keep the trailing shoe in view as
+the wizard walks away. Releasing a key lets the step finish, while
+leaving the tab cancels movement immediately to prevent a stuck key.
+
+### 2026-12-14 — Review of keyboard walking (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 will handle human verification and asked Codex to
+prepare the draft without committing or pushing. Codex compared
+`walk` at `0f2978e` with the team’s `main` at `11a8b1c` on GitHub. The local
+`origin/main` still pointed to the room before the wizard was added.
+GitHub showed one merge commit and no file differences from the base
+of `walk`, so a local merge would add no changes to test.
+
+Codex kept the keyboard and drawing tests in Node’s built-in test
+runner. A controlled clock lets the tests interrupt a turn or a step
+at the same instant on every run. Checking only the final position
+would miss a sliding shoe or an extra frame after focus loss.
+
+All 17 lobby tests passed with 99.69% line coverage. A separate
+rendering check kept the head and shoes in view across 555 frames at
+12:5. Seven safeguard tests passed. The active sandbox blocked the
+dummy file setup for `test_secret_files`. Codex left the protections
+and test intact and recorded the blocked check separately.
+
 ## Agent safeguards — ShiqiWang1115
 
 ### 2026-12-11 — Why I chose Codex (ShiqiWang1115)

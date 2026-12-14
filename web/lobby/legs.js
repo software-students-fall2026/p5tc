@@ -70,7 +70,7 @@ function welt(ctx, texture, path, width = 71) {
 }
 
 // A cap-toe Oxford with a worn welt and a stacked leather heel.
-function oxford(ctx, texture, view) {
+function oxford(ctx, texture, view, soleDepth, vamp) {
   ctx.lineJoin = ctx.lineCap = "round";
 
   if (view === "profile") {
@@ -101,6 +101,19 @@ function oxford(ctx, texture, view) {
   }
 
   const back = view === "back", edge = back ? 15 : 17;
+  if (soleDepth > 0) {
+    const bottom = shoe.sole + soleDepth;
+    draw(ctx, `M-15 13 Q-11 22 -13 ${bottom-5} Q0 ${bottom+5} 13 ${bottom-5} Q11 22 15 13Z`,
+      wash(ctx, -13, 0, 13, 0, ["#342b24","#675140","#44362c"]), seam);
+    if (soleDepth > 18) {
+      draw(ctx, "M-11 24 Q0 28 11 24 M-10 26 Q0 30 10 26", null, seam);
+    }
+    draw(ctx, `M-9 ${bottom-6} Q0 ${bottom-3} 8 ${bottom-6}`, null, rub, .6);
+  }
+  if (vamp) {
+    draw(ctx, `M-13 -2 H13 L15 ${vamp+12} H-15Z`, "#49372e", seam);
+    ctx.translate(0, vamp);
+  }
   leather(ctx, texture, `M-15 14 Q-13 -8 0 -7 Q13 -8 ${edge} 14 Q1 21 -15 14Z`, view);
   welt(ctx, texture, `M-16 13 Q0 18 ${edge} 13 L${edge} 18 Q0 24 -16 18Z`);
   draw(ctx, "M-12 15 Q-4 18 3 17.5 M7 17 L12 16", null, rub, .55);
@@ -123,7 +136,9 @@ function panel(ctx, texture, from, to, calf, far) {
   ctx.save();
   ctx.translate(from.x, from.y);
   ctx.rotate(Math.atan2(-dx, dy));
-  const outline = calf ?
+  // In depth views the projected calf can fold almost out of sight.
+  const outline = calf && n < 48 ?
+    `M-18 0 Q0 -12 18 0 L16 ${n} Q0 ${n+4} -16 ${n}Z` : calf ?
     `M-18 2 Q-9 6 2 8 Q15 6 18 0 L18 8 L17 13 Q20 21 17 30 L18 ${n*.53} L15 ${n-21} L17 ${n-16} L15 ${n-13}
      L17 ${n-9} L15 ${n-7} L16 ${n-1} Q0 ${n+4} -16 ${n} L-15 ${n-7}
      L-18 ${n-10} L-16 ${n-15} L-18 ${n-22} Q-20 ${n*.45} -19 25 L-17 18 L-19 13 L-18 8Z` :
@@ -164,11 +179,13 @@ function panel(ctx, texture, from, to, calf, far) {
 }
 
 // Draw the cuff last so that it covers the opening of the shoe.
-export function dressedLeg(ctx, texture, { hip, knee, foot, view, side }, far) {
+export function dressedLeg(ctx, texture, leg, far) {
+  const { hip, knee, foot, view, side, size = 1, pitch = 0, sole = 0, vamp = 0 } = leg;
   ctx.save();
   ctx.translate(foot.x, foot.y);
-  ctx.scale(side, 1);
-  oxford(ctx, texture, view);
+  ctx.scale(side * size, size);
+  ctx.rotate(pitch);
+  oxford(ctx, texture, view, sole, vamp);
   ctx.restore();
   panel(ctx, texture, hip, knee, false, far);
   panel(ctx, texture, knee, foot, true, far);

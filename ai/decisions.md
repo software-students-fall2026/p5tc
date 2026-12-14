@@ -132,3 +132,41 @@ ShiqiWang1115 approved the Git guard in `/hooks` and switched the chat to
 network access by default, and sends approval requests to ShiqiWang1115.
 Codex also confirmed that PreToolUse, Stop, and SessionEnd were trusted.
 We kept the instructor's recording hooks and the original transcripts intact.
+
+## Backend API — jessiezhang218
+
+### 2026-12-14 — Scope of the first backend PR
+
+I initially planned to include the complete API contract in one
+pull request, covering the data model, endpoint specifications,
+request and response examples, and error handling.
+
+After reviewing the proposed structure with Codex, I decided to
+limit the first PR to the API overview and Creature data model.
+
+This allows the frontend and database maintainers to review the
+shared data structure independently before I finalize the endpoint
+specifications. It also makes each pull request smaller and easier
+to review.
+
+The remaining API documentation and backend features will be
+developed on separate feature branches and submitted through
+subsequent pull requests.
+
+### 2026-12-14 — Creature data model and image references
+
+I chose an eight-field Creature model with three required input
+fields: name, appearance, and habitat. Required fields must contain
+non-empty text after trimming whitespace.
+
+I decided to include an optional image_url field because the
+watercolor-style archive may display illustrations for individual
+creatures.
+
+I considered supporting only external image URLs. I chose to
+support both HTTP/HTTPS URLs and root-relative frontend asset
+paths so the team can also use its own illustrations without
+implementing an image upload service in the first version.
+
+The proposed MongoDB ObjectId format remains subject to
+confirmation with Tony, who is responsible for the database.

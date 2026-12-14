@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magical Creature Field Archives</title>
+<link rel="stylesheet" href="site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="stage">
+  <section id="lobby" tabindex="-1" aria-label="Field Archives lobby">
+    <div class="station station-archive">Archive <kbd data-station="archive" hidden>E</kbd></div>
+    <div class="station station-compose">Compose <kbd data-station="compose" hidden>E</kbd></div>
+    <img id="player" src="/art/character/naturalist_sprite_v001.png" alt="Field naturalist" draggable="false">
+    <div class="account"><span id="username"></span><button id="logout" hidden>Log out</button></div>
+    <div class="hints"><kbd>A</kbd> <kbd>D</kbd><span>MOVE</span></div>
+  </section>
+  <section id="scene" hidden></section>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+</main>
+</body>
+</html>

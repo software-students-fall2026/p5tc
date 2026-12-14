@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "first_saved": "2026-12-13T21:13:15+00:00",
+  "branches": [
+    "unknown"
+  ],
+  "tool": "codex",
+  "session_id": "01a27136-99d8-7f02-a3b0-eff1433afa80",
+  "git_user_name": "",
+  "git_user_email": "",
+  "repository_url": "",
+  "last_saved": "2026-12-13T21:13:15+00:00",
+  "last_event": "SessionEnd",
+  "source_file": "rollout-2026-12-13T16-02-13-01a27136-99d8-7f02-a3b0-eff1433afa80.jsonl",
+  "source_sha256": "2186080644680cace05d54ebe211e7206451198f003e6154b8b1236b09aa7d15",
+  "copy": {
+    "records": 1,
+    "skipped": 0,
+    "shortened": 1,
+    "redacted": 0,
+    "unreadable": 0,
+    "limits": [
+      4000,
+      1500
+    ]
+  },
+  "saves": 1
+}

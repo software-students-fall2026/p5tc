@@ -1,0 +1,241 @@
+[
+  {
+    "id": "lantern_fox",
+    "name": "Lantern Fox",
+    "habits": "Follows migrating moths at dusk.",
+    "description": "A golden bladder at the tip of its tail gathers pollen. Its light lasts just long enough to guide the last moth home.",
+    "habitat": "Mistwood Hollow",
+    "tags": [
+      "Forest",
+      "Nocturnal"
+    ],
+    "portrait": "lantern_fox_portrait_v001.png"
+  },
+  {
+    "id": "glimmer_moth",
+    "name": "Glimmer Moth",
+    "habits": "Leaves dust on the ears of sleeping foxes.",
+    "description": "The paired crescents on each wing turn clear when rain approaches. The first clear-winged moth marks the end of summer.",
+    "habitat": "Mistwood Hollow",
+    "tags": [
+      "Forest",
+      "Pollinator"
+    ],
+    "portrait": "glimmer_moth_portrait_v001.png"
+  },
+  {
+    "id": "bark_badger",
+    "name": "Bark Badger",
+    "habits": "Excavates dens beneath fallen cedars.",
+    "description": "Its shoulders grow strips of cork that protect it from falling branches. Abandoned tunnels fill with fern seedlings.",
+    "habitat": "Mistwood Hollow",
+    "tags": [
+      "Forest",
+      "Burrowing"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "bell_wren",
+    "name": "Bell Wren",
+    "habits": "Rings a warning before a tree falls.",
+    "description": "The hollow bill holds a single drop of sap. Each tree species gives the bird a different note.",
+    "habitat": "Mistwood Hollow",
+    "tags": [
+      "Forest",
+      "Songbird"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "cloud_stag",
+    "name": "Cloud Stag",
+    "habits": "Climbs into mist before sunrise.",
+    "description": "Its antlers comb water from the clouds. A herd can keep a hillside spring running through an entire dry season.",
+    "habitat": "Cloudstep Peaks",
+    "tags": [
+      "Alpine",
+      "Grazer"
+    ],
+    "portrait": "cloud_stag_portrait_v001.png"
+  },
+  {
+    "id": "frost_lynx",
+    "name": "Frost Lynx",
+    "habits": "Listens for footsteps below the snow.",
+    "description": "Ice crystals grow on the tips of its ears. Broken crystals leave a trail that sparkles for only a minute.",
+    "habitat": "Cloudstep Peaks",
+    "tags": [
+      "Alpine",
+      "Hunter"
+    ],
+    "portrait": "frost_lynx_portrait_v001.png"
+  },
+  {
+    "id": "slate_hare",
+    "name": "Slate Hare",
+    "habits": "Taps signals on sheets of exposed shale.",
+    "description": "Flat grey feet spread its weight over ice. In spring the soles turn the colour of wet stone.",
+    "habitat": "Cloudstep Peaks",
+    "tags": [
+      "Alpine"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "kite_ram",
+    "name": "Kite Ram",
+    "habits": "Leaps between ridges on rising air.",
+    "description": "Wide folds of wool catch the updraft. Lambs practise on small rocks before attempting their first crossing.",
+    "habitat": "Cloudstep Peaks",
+    "tags": [
+      "Alpine",
+      "Glider"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "reed_otter",
+    "name": "Reed Otter",
+    "habits": "Braids floating nests at river bends.",
+    "description": "The oldest otter in a family wears the first green rush of spring. Its nest anchors a small island of roots.",
+    "habitat": "Silver Reed Delta",
+    "tags": [
+      "River",
+      "Swimmer"
+    ],
+    "portrait": "reed_otter_portrait_v001.png"
+  },
+  {
+    "id": "glass_newt",
+    "name": "Glass Newt",
+    "habits": "Shelters inside submerged seed pods.",
+    "description": "A transparent crest bends light into ribbons along the riverbed. The ribbons scatter when a predator approaches.",
+    "habitat": "Silver Reed Delta",
+    "tags": [
+      "River",
+      "Amphibian"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "ink_heron",
+    "name": "Ink Heron",
+    "habits": "Stands motionless in dark shallows.",
+    "description": "A drop from its beak clouds the water, revealing the wakes of hidden prey like writing on a page.",
+    "habitat": "Silver Reed Delta",
+    "tags": [
+      "River",
+      "Wader"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "chime_carp",
+    "name": "Chime Carp",
+    "habits": "Swims upstream in tight silver spirals.",
+    "description": "The scales along its spine sound like tiny bells. Each school keeps its own rhythm even in flood water.",
+    "habitat": "Silver Reed Delta",
+    "tags": [
+      "River",
+      "Migratory"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "tide_whale",
+    "name": "Tide Whale",
+    "habits": "Sings to the moon on outgoing tides.",
+    "description": "Bright marks appear across its back in the pattern of the night sky above its birthplace. Calves learn the route by following these stars.",
+    "habitat": "Opaline Bay",
+    "tags": [
+      "Ocean",
+      "Migratory"
+    ],
+    "portrait": "tide_whale_portrait_v001.png"
+  },
+  {
+    "id": "reef_drake",
+    "name": "Reef Drake",
+    "habits": "Transplants coral fragments after storms.",
+    "description": "Branching horns shelter tiny shrimps. An old drake carries a living record of reefs lost to winter waves.",
+    "habitat": "Opaline Bay",
+    "tags": [
+      "Ocean",
+      "Reef"
+    ],
+    "portrait": "reef_drake_portrait_v001.png"
+  },
+  {
+    "id": "sail_ray",
+    "name": "Sail Ray",
+    "habits": "Skims just below the surface at dawn.",
+    "description": "A translucent fin rises above the water and pulls the ray across the bay without a stroke.",
+    "habitat": "Opaline Bay",
+    "tags": [
+      "Ocean",
+      "Glider"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "pearl_crab",
+    "name": "Pearl Crab",
+    "habits": "Collects fragments of broken shells.",
+    "description": "It seals each crack in its armour with mother of pearl. The oldest crabs look like maps of winding rivers.",
+    "habitat": "Opaline Bay",
+    "tags": [
+      "Ocean",
+      "Scavenger"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "petal_deer",
+    "name": "Petal Deer",
+    "habits": "Grazes in orchards before first light.",
+    "description": "Pink buds along its antlers open a day before the surrounding trees. Fallen petals smell faintly of honey.",
+    "habitat": "Bloomfield Downs",
+    "tags": [
+      "Meadow",
+      "Grazer"
+    ],
+    "portrait": "petal_deer_portrait_v001.png"
+  },
+  {
+    "id": "honey_finch",
+    "name": "Honey Finch",
+    "habits": "Carries nectar between distant orchards.",
+    "description": "A brush of feathers below the bill catches spilled nectar. The bird feeds its chicks from this tiny reservoir.",
+    "habitat": "Bloomfield Downs",
+    "tags": [
+      "Meadow",
+      "Pollinator"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "velvet_mole",
+    "name": "Velvet Mole",
+    "habits": "Digs in circles around dormant bulbs.",
+    "description": "Its dense coat holds warm air underground. Rings of early crocus flowers reveal its winter paths.",
+    "habitat": "Bloomfield Downs",
+    "tags": [
+      "Meadow",
+      "Burrowing"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  },
+  {
+    "id": "sun_skipper",
+    "name": "Sun Skipper",
+    "habits": "Basks on open flowers at midday.",
+    "description": "Each wing stores enough sunlight for one bright flash. At dusk the meadow blinks as the colony settles.",
+    "habitat": "Bloomfield Downs",
+    "tags": [
+      "Meadow",
+      "Diurnal"
+    ],
+    "portrait": "unknown_portrait_v001.png"
+  }
+]

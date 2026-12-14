@@ -31,9 +31,9 @@ body {
   position: absolute;
   width: max(100%, 100cqh * 1672 / 941);
   left: 50%;
-  /* Leave room for both the Archive sign and the shadow at 12:5. */
-  top: 78%;
-  transform: translate(-50%, -78%);
+  /* Only wide windows crop vertically. Follow the walker into the aisles. */
+  top: var(--focus, 78%);
+  transform: translate(-50%, calc(-1 * var(--focus, 78%)));
 }
 
 .painting {
@@ -44,11 +44,12 @@ body {
 
 .wizard {
   position: absolute;
-  /* The soles at (288, 600) on the 480 × 640 canvas meet (1086, 847) in the room. */
-  left: calc(100% * 1086 / 1672);
-  top: calc(100% * 847 / 941);
-  transform: translate(calc(-100% * 288 / 480), calc(-100% * 600 / 640));
-  height: calc(100% * 2 / 3);
+  /* Keep the original scale, with extra canvas above and below each stride. */
+  width: auto;
+  height: 75%;
+  --floor: calc(100% * 632 / 720);
+  transform-origin: 50% var(--floor);
+  transform: translate(-50%, calc(-1 * var(--floor))) scale(var(--perspective, 1));
   pointer-events: none;
 }
 

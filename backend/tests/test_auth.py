@@ -109,6 +109,56 @@ class AccessTests(unittest.TestCase):
         reverse = self.db.creatures.find_one({"_id": c})["outgoing"][0]
         self.assertEqual(reverse["description"], "Returns in winter")
 
+    def assert_invalid_creature(self, key, body):
+        """Reject both writes without changing any creature or the archive counter."""
+        creatures = list(self.db.creatures.find().sort("_id"))
+        counter = self.db.counters.find_one({"_id": "slot"})
+        for target in ("", key):
+            with self.subTest(method="PUT" if target else "POST"):
+                response = self.write(self.a, body, target)
+                self.assertEqual(response.status_code, 422)
+                self.assertEqual(list(self.db.creatures.find().sort("_id")), creatures)
+                self.assertEqual(self.db.counters.find_one({"_id": "slot"}), counter)
+
+    def test_duplicate_creature_names(self):
+        """Reject another creature's name regardless of case."""
+        key, body = self.create(self.a, "Ash")
+        self.create(self.b, "Birch")
+        for name in ("Birch", "bIrCh"):
+            with self.subTest(name=name):
+                self.assert_invalid_creature(key, dict(body, name=name))
+
+    def test_blank_creature_fields(self):
+        """Reject empty and whitespace-only required fields."""
+        key, body = self.create(self.a, "Ash")
+        body["name"] = "Birch"
+        for field in ("name", "habitat", "habits", "description"):
+            for value in ("", " \t "):
+                with self.subTest(field=field, value=value):
+                    self.assert_invalid_creature(key, {**body, field: value})
+
+    def test_creature_field_lengths(self):
+        """Reject each field one character over its limit."""
+        key, body = self.create(self.a, "Ash")
+        body["name"] = "Birch"
+        for field, limit in (
+            ("name", 60),
+            ("habitat", 60),
+            ("habits", 500),
+            ("description", 4000),
+            ("tags", 300),
+        ):
+            with self.subTest(field=field):
+                self.assert_invalid_creature(key, {**body, field: "x" * (limit + 1)})
+
+    def test_invalid_creature_portraits(self):
+        """Reject unknown, empty and non-string portrait selections."""
+        key, body = self.create(self.a, "Ash")
+        body["name"] = "Birch"
+        for portrait in ("missing.png", "", None):
+            with self.subTest(portrait=portrait):
+                self.assert_invalid_creature(key, dict(body, portrait=portrait))
+
     def test_same_author_and_invalid_changes(self):
         a, body = self.create(self.a, "Ash")
         b, _ = self.create(self.a, "Birch")

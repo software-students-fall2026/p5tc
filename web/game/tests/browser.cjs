@@ -12,7 +12,7 @@ const files = new Map([
     ["/game/fonts/Mali-SemiBold.ttf", ["web/game/fonts/Mali-SemiBold.ttf", "font/ttf"]],
     ["/game/walking.css", ["Assets/character/walking.css", "text/css"]],
     ["/game/walking.js", ["Assets/character/walking.js", "application/javascript"]],
-    ...["app", "model", "views"].map(name => [`/game/${name}.js`,
+    ...["app", "compose", "model", "views"].map(name => [`/game/${name}.js`,
         [`web/game/${name}.js`, "application/javascript"]]),
 ]);
 
@@ -235,7 +235,15 @@ async function run() {
         await page.locator('[data-station="compose"]').waitFor();
         await page.mouse.up();
         assert.equal(await page.locator("#stick").evaluate(el => getComputedStyle(el).opacity), "1");
+        await page.keyboard.press("e");
+        const film = page.locator("#composeFilm");
+        await film.waitFor();
+        assert.equal(await page.locator("#player").isVisible(), false);
+        await page.keyboard.press("Escape");
+        await film.waitFor({ state: "hidden" });
         await page.getByRole("button", { name: "Open Compose" }).tap();
+        await film.waitFor();
+        await page.keyboard.press("e");
         await page.getByRole("heading", { name: "Compose a Field Record" }).waitFor();
         await page.getByLabel("Name", { exact: true }).fill("Weather Jay");
         await page.getByLabel("Habitat", { exact: true }).fill("Cloudstep Peaks");

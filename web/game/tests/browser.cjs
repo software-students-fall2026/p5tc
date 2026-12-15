@@ -9,6 +9,7 @@ const base = "https://field-archives.test";
 const files = new Map([
     ["/game/", ["web/game/index.html", "text/html"]],
     ["/game/site.css", ["web/game/site.css", "text/css"]],
+    ["/game/fonts/Mali-SemiBold.ttf", ["web/game/fonts/Mali-SemiBold.ttf", "font/ttf"]],
     ["/game/walking.css", ["Assets/character/walking.css", "text/css"]],
     ["/game/walking.js", ["Assets/character/walking.js", "application/javascript"]],
     ...["app", "model", "views"].map(name => [`/game/${name}.js`,
@@ -23,9 +24,13 @@ function row(id, name, creator, slot, outgoing = []) {
 
 async function resizeStage(page, width, height) {
     await page.setViewportSize({ width, height });
-    // The game's resize handler updates the stage transform after the viewport changes.
+    // The archive uses the scaled stage. The lobby can reserve space for controls.
     await page.waitForFunction(({ width, height }) => {
         const box = document.querySelector("#stage").getBoundingClientRect();
+        if (!document.querySelector("#lobby").hidden) {
+            return box.width <= width + .5 && box.height <= height + .5 &&
+                Math.abs(box.width / box.height - 16 / 9) < .001;
+        }
         const scale = Math.min(width / 1920, height / 1080);
         return Math.abs(box.width - 1920 * scale) < 0.5 && Math.abs(box.height - 1080 * scale) < 0.5;
     }, { width, height });
@@ -129,6 +134,53 @@ async function run() {
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Open Archive" }).waitFor();
         assert.ok(await logout.isVisible());
+        assert.ok(await page.evaluate(async () =>
+            (await document.fonts.load("600 18px Mali", "Archive Compose")).length === 1));
+        assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).backgroundColor),
+            "rgb(41, 27, 20)");
+        for (const [width, height] of [[320, 568], [390, 844], [480, 320], [568, 320], [844, 390],
+            [768, 1024], [1024, 768], [1920, 810]]) {
+            await resizeStage(page, width, height);
+            const controls = [".station-archive", ".station-compose", "#stick", ".hints", "#logout",
+                '[data-station="archive"]'];
+            const boxes = [];
+            for (const selector of controls) {
+                const box = await page.locator(selector).boundingBox();
+                assert.ok(box && box.x >= 0 && box.y >= 0 &&
+                    box.x + box.width <= width && box.y + box.height <= height, selector);
+                boxes.push(box);
+            }
+            const [archive, compose, pad, hints, exit, prompt] = boxes;
+            for (const selector of [".station-archive", ".station-compose", "#logout"]) {
+                const parent = page.locator(selector);
+                const frame = await parent.boundingBox();
+                const label = await parent.locator("span").boundingBox();
+                for (const [axis, size] of [["x", "width"], ["y", "height"]]) {
+                    const offset = label[axis] - frame[axis] + (label[size] - frame[size]) / 2;
+                    assert.ok(Math.abs(offset) < 1, selector + " centered on " + axis);
+                }
+            }
+            assert.ok(prompt.width >= 44 && prompt.height >= 44 && exit.height >= 44);
+            if (height === 320) {
+                const size = `${width}×${height}`;
+                const text = await logout.locator("span").boundingBox();
+                assert.ok(text.x >= exit.x + 8 && text.x + text.width <= exit.x + exit.width - 8,
+                    `Log out label needs horizontal padding at ${size}`);
+                assert.ok(exit.y + exit.height + 8 <= hints.y, `Log out crowds hints at ${size}`);
+                assert.ok(hints.y + hints.height + 8 <= pad.y, `Hints crowd joystick at ${size}`);
+            }
+            assert.ok(archive.x + archive.width < compose.x);
+            if (width <= 1024) {
+                const hall = await page.locator("#lobby").boundingBox();
+                for (const control of [pad, hints]) {
+                    assert.ok(control.x >= hall.x + hall.width || control.y >= hall.y + hall.height);
+                }
+                assert.ok(hints.x + hints.width < pad.x || hints.y + hints.height < pad.y);
+                const player = await page.locator("#player").boundingBox();
+                assert.ok(prompt.y + prompt.height < player.y);
+            }
+        }
+        await resizeStage(page, 1280, 720);
         assert.equal(await page.locator("#lobby").getByText("Naturalist", { exact: true }).count(), 0);
         await page.keyboard.press("e");
         await page.getByRole("button", { name: "001 Lantern Fox" }).click();
@@ -180,9 +232,9 @@ async function run() {
         await page.mouse.move(stick.x + stick.width / 2, stick.y + stick.height / 2);
         await page.mouse.down();
         await page.mouse.move(stick.x + stick.width, stick.y + stick.height / 2);
-        await page.waitForFunction(() => getComputedStyle(document.querySelector("#stick")).opacity <= .31);
-        await page.mouse.up();
         await page.locator('[data-station="compose"]').waitFor();
+        await page.mouse.up();
+        assert.equal(await page.locator("#stick").evaluate(el => getComputedStyle(el).opacity), "1");
         await page.getByRole("button", { name: "Open Compose" }).tap();
         await page.getByRole("heading", { name: "Compose a Field Record" }).waitFor();
         await page.getByLabel("Name", { exact: true }).fill("Weather Jay");

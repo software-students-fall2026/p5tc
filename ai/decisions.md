@@ -193,6 +193,14 @@ The local exclusion covered the whole art library. Codex selected the
 four Waterpaint files from the supplied brief so the team can review
 the profile and both examples without adding the unrelated styles.
 
+### 2026-12-15 — Character sprite retries (ShiqiWang1115 and Codex)
+
+Retry each failed sheet twice in the shared game and walk preview loader.
+A fresh image handles each attempt, including retries for incorrect dimensions.
+Restarting the whole batch would reload valid sheets. Reporting each failure
+separately would overwrite earlier filenames in the shared status area, so
+show one message with all exhausted filenames once every sheet has settled.
+
 ## Agent safeguards — ShiqiWang1115
 
 ### 2026-12-11 — Why I chose Codex (ShiqiWang1115)
@@ -378,6 +386,11 @@ to a MongoDB `ObjectId` would break lookups for both seeded IDs such as
 I split the API documentation into smaller PRs so the team
 can review the Creature model before finalizing the endpoints.
 
+### 2026-12-15 — Creature validation tests (jessiezhang218)
+
+We reused the Flask test helpers so we could check HTTP 422 and unchanged
+records and counters together. Testing the validator alone would miss writes.
+
 ### 2026-12-14 — Creature model
 
 I made name, appearance, and habitat required.
@@ -414,3 +427,27 @@ Docker Hub publishing and DigitalOcean deployment remain pending until the
 team agrees on the image repository, deployment target, persistent storage
 and who will configure GitHub Actions secrets. Future releases will run only
 after successful checks on pushes to `main`.
+
+## 2026-12-15 — Game lobby layout
+
+Owner: ShiqiWang1115 (layout). Codex kept the full 16:9 hall visible and
+sized lobby controls in screen pixels. Cropping could hide an entrance,
+and scaling the entire interface made phone labels too small. The shared
+walker already positions the character by percentage, so the lobby can
+resize independently without changing movement or the other game screens.
+
+ShiqiWang1115 chose Mali SemiBold and title case for the lobby. The labels
+are centered independently of the nearby E prompt. Keeping the original
+Log out label as an invisible sizing reference prevents font swaps from
+resizing the button. When the font download failed, the first version
+tried an installed copy, Fontsource via jsDelivr and then system fonts.
+
+2026-12-15 follow-up — ShiqiWang1115 supplied Mali SemiBold and OFL.txt.
+The web image now bundles both files, replacing the hosted font so the
+lobby works offline. A dark brown page background fills the margins.
+On small screens the joystick and hints sit beside or below the hall.
+Fading the joystick alone still obscured the explorer near Compose.
+
+2026-12-15 — ShiqiWang1115, compact landscape layout. Size Log out from
+both the visible label and its sizing reference. Move it into the upper
+margin on short screens instead of shrinking the text or joystick.

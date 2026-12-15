@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#291b14">
 <title>Magical Creature Field Archives</title>
 <link rel="stylesheet" href="walking.css">
 <link rel="stylesheet" href="site.css">
@@ -12,18 +13,22 @@
 <body>
 <main id="stage">
   <section id="lobby" tabindex="-1" aria-label="Field Archives lobby">
-    <div class="station station-archive">Archive
+    <div class="station station-archive"><span>Archive</span>
       <button type="button" data-station="archive" aria-label="Open Archive" aria-keyshortcuts="E" hidden>E</button>
     </div>
-    <div class="station station-compose">Compose
+    <div class="station station-compose"><span>Compose</span>
       <button type="button" data-station="compose" aria-label="Open Compose" aria-keyshortcuts="E" hidden>E</button>
     </div>
     <div id="player" class="naturalist">
       <canvas id="sprite" width="384" height="512" role="img" aria-label="Field naturalist"></canvas>
     </div>
     <div id="stick" role="group" aria-label="Drag to walk"><div id="knob"></div></div>
-    <button id="logout" hidden>Log out</button>
-    <div class="hints"><kbd>WASD</kbd> <kbd>↑ ← ↓ →</kbd><span>MOVE</span></div>
+    <button id="logout" aria-label="Log out" hidden><span>Log out</span></button>
+    <div class="hints">
+      <span class="keys"><kbd>WASD</kbd> <kbd>↑ ← ↓ →</kbd> Move</span>
+      <span class="touch">Drag to walk</span>
+      <span><kbd>E</kbd> Open</span>
+    </div>
   </section>
   <section id="scene" hidden></section>
   <div id="status" role="status" aria-live="polite" hidden></div>

@@ -396,3 +396,27 @@ archive. The planned model uses different fields, so reusing `records()`
 keeps the existing fields and archive order without guessing how to map them.
 For this small archive, a case-folded substring check on name and habitat
 keeps the search literal and avoids a second database query implementation.
+
+## 2026-12-15 — Game lobby layout
+
+Owner: ShiqiWang1115 (layout). Codex kept the full 16:9 hall visible and
+sized lobby controls in screen pixels. Cropping could hide an entrance,
+and scaling the entire interface made phone labels too small. The shared
+walker already positions the character by percentage, so the lobby can
+resize independently without changing movement or the other game screens.
+
+ShiqiWang1115 chose Mali SemiBold and title case for the lobby. The labels
+are centered independently of the nearby E prompt. Keeping the original
+Log out label as an invisible sizing reference prevents font swaps from
+resizing the button. When the font download failed, the first version
+tried an installed copy, Fontsource via jsDelivr and then system fonts.
+
+2026-12-15 follow-up — ShiqiWang1115 supplied Mali SemiBold and OFL.txt.
+The web image now bundles both files, replacing the hosted font so the
+lobby works offline. A dark brown page background fills the margins.
+On small screens the joystick and hints sit beside or below the hall.
+Fading the joystick alone still obscured the explorer near Compose.
+
+2026-12-15 — ShiqiWang1115, compact landscape layout. Size Log out from
+both the visible label and its sizing reference. Move it into the upper
+margin on short screens instead of shrinking the text or joystick.

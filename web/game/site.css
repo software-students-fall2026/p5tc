@@ -1,7 +1,14 @@
+@font-face {
+    font-family: Mali;
+    font-weight: 600;
+    font-display: swap;
+    src: url("fonts/Mali-SemiBold.ttf") format("truetype");
+}
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 :root {
     color-scheme: light;
+    background: #291b14;
     --ink: #4a3527;
     --forest: #203e34;
     --moss: #405b43;
@@ -10,8 +17,9 @@
 }
 body {
     margin: 0;
+    min-height: 100dvh;
     overflow: hidden;
-    background: #25221b;
+    background: #291b14;
     color: var(--ink);
     font: 28px/1.4 Georgia, "Times New Roman", serif;
 }
@@ -44,70 +52,194 @@ h1, h2 { font-weight: 400 }
     background: #38291f;
 }
 #lobby, #scene { position: absolute; inset: 0 }
+/* Walking already uses percentages. Fit the hall in screen pixels while
+   retaining the scaled 1920 × 1080 stage for the archive and editor. */
+#stage:has(> #lobby:not([hidden])) {
+    width: min(100vw, 100dvh * 16 / 9);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    box-shadow: 0 0 0 1px #be995877, 0 10px 48px #110d09ad;
+}
 #lobby {
     outline: 0;
     background: url("/art/lobby/hall_background_v001.png") center / cover;
     user-select: none;
 }
 #stick {
-    /* Preserve the preview's on-screen diameter inside the scaled game stage. */
-    width: min(20%, clamp(calc(114px / var(--scale)), 16%, calc(192px / var(--scale))));
+    width: clamp(88px, 16cqw, 192px);
+    bottom: max(3%, env(safe-area-inset-bottom));
+    right: max(2.25%, env(safe-area-inset-right));
+}
+.station, .hints, #logout span, #lobby:not([hidden]) ~ #status {
+    font-family: Mali, "Chalkboard SE", "Comic Sans MS", sans-serif;
+    font-weight: 600;
+}
+.station > span, #logout span {
+    text-align: center;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
 }
 .station {
     position: absolute;
     z-index: 1;
     transform: translateX(-50%);
-    width: 350px;
-    height: 110px;
+    width: max(100px, 18.23%);
+    aspect-ratio: 350 / 110;
     display: grid;
     place-items: center;
     color: #403522;
-    text-transform: uppercase;
-    font-size: 35px;
+    font-size: max(13px, 1.71cqw);
     background: url("/art/ui/plaque_ui_panel_v001.png") center / 100% 100%;
     filter: drop-shadow(0 3px 4px #36200c48);
 }
-.station-archive { left: 340px; top: 415px }
-.station-compose { left: 1565px; top: 455px }
+.station-archive { left: 17.71%; top: 38.43% }
+.station-compose { left: 81.51%; top: 42.13% }
 .station button {
     position: absolute;
-    top: 88px;
+    bottom: 100%;
     padding: 0;
-    width: max(58px, calc(32px / var(--scale, 1)));
+    width: max(44px, 3cqw);
     aspect-ratio: 1;
-    font-size: max(32px, calc(18px / var(--scale, 1)));
+    display: grid;
+    place-items: center;
+    font-size: max(17px, 1.57cqw);
     border: 2px solid var(--gold);
     border-radius: 10px;
     touch-action: manipulation;
 }
-/* The stage scales down on phones. Keep a 44px minimum tap area around the key. */
-.station button::after {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-    width: max(100%, calc(44px / var(--scale, 1)));
-    aspect-ratio: 1;
-}
 .station button:active { background: #182d25 }
-@media (max-width: 600px), (max-height: 338px) {
-    /* Keep the enlarged tap target clear of the joystick on small screens. */
-    .station button { top: auto; bottom: 106px }
+@container (max-width: 600px) {
+    .station { top: 34% }
+}
+.hints {
+    position: absolute;
+    bottom: max(2%, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1.2em;
+    white-space: nowrap;
+    color: var(--paper);
+    background: #24190fdf;
+    border: 1px solid #bd995f;
+    border-radius: 8px;
+    padding: .45em .85em;
+    font-size: clamp(14px, 1.22cqw, 20.7px);
+    pointer-events: none;
 }
 kbd {
     font: inherit;
     background: var(--paper);
     color: var(--ink);
-    padding: 1px 12px;
-    border: 2px solid var(--gold);
-    border-radius: 6px;
+    padding: .05em .38em;
+    border: 1px solid var(--gold);
+    border-radius: 4px;
 }
-.hints { position: absolute; bottom: 39px; width: 100%; text-align: center; color: var(--paper); pointer-events: none }
-.hints span { margin-left: 22px; font-size: 26px; letter-spacing: .1em }
+.hints .touch { display: none }
+.keys kbd:last-child { font-family: Arial, sans-serif }
+@media (pointer: coarse), (max-width: 600px), (max-height: 340px) {
+    .hints .keys { display: none }
+    .hints .touch { display: inline }
+}
 #logout {
     position: absolute;
-    top: 28px;
-    right: 33px;
+    display: grid;
+    place-items: center;
+    top: max(2.6%, env(safe-area-inset-top));
+    right: max(1.72%, env(safe-area-inset-right));
+    font-size: clamp(15px, 1.46cqw, 28px);
+    padding: .4em .8em;
+    min-height: 44px;
+}
+/* Reserve the original Georgia label's space regardless of font loading. */
+#logout::before {
+    content: attr(aria-label);
+    visibility: hidden;
+}
+#logout span {
+    position: absolute;
+    font-size: 94%;
+    white-space: nowrap;
+}
+/* Keep the small-screen controls outside the hall. The shared walker
+   measures the pad relative to the hall, including these offsets. */
+@media (max-width: 1024px), (max-height: 600px), (min-height: calc(56.25vw + 288px)) {
+    #stage:has(> #lobby:not([hidden])) {
+        --row: clamp(112px, 17dvh, 152px);
+        width: min(100vw, (100dvh - var(--row)) * 16 / 9);
+        top: clamp(50% - var(--row) / 2, 50% - 4dvh, 100% - var(--row) - 28.125vw);
+    }
+    #stick {
+        width: calc(var(--row) - 24px);
+        top: calc(100% + 12px);
+        bottom: auto;
+        right: 5%;
+    }
+    .hints {
+        top: calc(100% + var(--row) / 2);
+        left: 5%;
+        bottom: auto;
+        transform: translateY(-50%);
+        font-size: clamp(15px, 1.88vw, 18.8px);
+    }
+    @media (min-aspect-ratio: 3/2) {
+        #stage:has(> #lobby:not([hidden])) {
+            --rail: clamp(112px, 15vw, 152px);
+            --hint-center: 36%;
+            width: min(100vw - var(--rail), 100dvh * 16 / 9);
+            left: calc(50% - var(--rail) / 2);
+            top: 50%;
+        }
+        #stick, .hints, #logout {
+            left: calc(100% + var(--rail) / 2);
+            right: auto;
+            transform: translateX(-50%);
+        }
+        #stick {
+            width: min(var(--rail) - 20px, 34cqh);
+            top: auto;
+            bottom: 4%;
+        }
+        #logout {
+            /* Allow 44px for Log out, 32px for half the hints and a 12px gap. */
+            top: min(4%, var(--hint-center) - 88px);
+            width: max-content;
+            white-space: nowrap;
+        }
+        #logout::before, #logout span {
+            position: static;
+            grid-area: 1 / 1;
+        }
+        .hints {
+            top: var(--hint-center);
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            padding: .4em;
+            flex-direction: column;
+            gap: .35em;
+        }
+        .hints .keys { display: none }
+        .hints .touch { display: inline }
+    }
+}
+@media (min-height: calc(56.25vw + 288px)) {
+    #logout { top: auto; bottom: calc(100% + 12px); right: 4% }
+}
+@media (max-width: 600px) and (aspect-ratio < 3/2) {
+    #logout { right: 50%; transform: translateX(50%) }
+}
+@media (max-width: 420px) {
+    .hints { flex-direction: column; gap: .5em }
+}
+#lobby:not([hidden]) ~ #status {
+    width: min(90%, 36em);
+    font-size: clamp(14px, 1.32cqw, 22.6px);
+    padding: .5em 1em;
+    bottom: 12%;
+    pointer-events: none;
 }
 #status {
     position: absolute;

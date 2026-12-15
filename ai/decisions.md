@@ -193,6 +193,14 @@ The local exclusion covered the whole art library. Codex selected the
 four Waterpaint files from the supplied brief so the team can review
 the profile and both examples without adding the unrelated styles.
 
+### 2026-12-15 — Character sprite retries (ShiqiWang1115 and Codex)
+
+Retry each failed sheet twice in the shared game and walk preview loader.
+A fresh image handles each attempt, including retries for incorrect dimensions.
+Restarting the whole batch would reload valid sheets. Reporting each failure
+separately would overwrite earlier filenames in the shared status area, so
+show one message with all exhausted filenames once every sheet has settled.
+
 ## Agent safeguards — ShiqiWang1115
 
 ### 2026-12-11 — Why I chose Codex (ShiqiWang1115)

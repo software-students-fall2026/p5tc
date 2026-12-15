@@ -19,7 +19,7 @@ class Element extends EventTarget {
 }
 
 // Drive the page using its real button IDs, PNG dimensions and a 60 Hz clock.
-function preview(reduced = false) {
+function preview(reduced = false, pendingSheets) {
   const nodes = Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(([, id]) => [id, new Element()]));
   const choices = [...html.matchAll(/data-clip="(\w+)"/g)].map(([, clip]) =>
     Object.assign(new Element(), { dataset: { clip } }));
@@ -38,7 +38,8 @@ function preview(reduced = false) {
       const data = readFileSync(file(path));
       this.naturalWidth = data.readUInt32BE(16);
       this.naturalHeight = data.readUInt32BE(20);
-      this.onload();
+      if (pendingSheets) pendingSheets[this.name].push(this);
+      else this.onload();
     }
   }
   const pad = nodes.stick;
@@ -61,7 +62,7 @@ function preview(reduced = false) {
   });
   runInNewContext(walking, { window: view }, { filename: engine });
   runInNewContext(code, { window: view }, { filename: script });
-  assert(nodes.status.hidden);
+  if (!pendingSheets) assert(nodes.status.hidden);
   return {
     nodes, draws, view, choices,
     x: () => parseFloat(nodes.actor.style.left) * 19.2,
@@ -250,4 +251,64 @@ test("reduced motion starts paused and the half-speed control halves playback", 
   p.view.document.dispatchEvent(new Event("visibilitychange"));
   p.run(60);
   assert.equal(p.nodes.counter.textContent, "4 / 8");
+});
+
+function loadingPreview() {
+  const sheets = { right: [], left: [], front: [], back: [], turn: [] };
+  const page = preview(false, sheets);
+  const attempts = () => Object.values(sheets).map(images => images.length);
+  assert.deepEqual(attempts(), [1, 1, 1, 1, 1]);
+  return { ...page, sheets, attempts, status: page.nodes.status };
+}
+
+test("a sprite can recover on its last attempt without reloading other sheets", () => {
+  const { sheets, attempts, status, draws } = loadingPreview();
+  for (const name of ["right", "left", "front", "back"]) sheets[name][0].onload();
+  sheets.turn[0].onerror();
+  sheets.turn[0].onload(); // Late success from the failed request.
+  sheets.turn[1].naturalHeight = 1;
+  sheets.turn[1].onload();
+  assert.equal(draws.length, 0);
+  assert.equal(status.textContent, undefined);
+  sheets.turn[2].onload();
+  assert.deepEqual(attempts(), [1, 1, 1, 1, 3]);
+  assert.equal(status.hidden, true);
+  assert.deepEqual(draws, [["turn", 0]]);
+});
+
+test("a permanently invalid sheet reports its filename and stops after three attempts", () => {
+  const { sheets, attempts, status, draws } = loadingPreview();
+  for (const name of ["right", "left", "front", "turn"]) sheets[name][0].onload();
+  for (let i = 0; i < 3; i++) {
+    sheets.back[i].naturalWidth = 1;
+    sheets.back[i].onload();
+  }
+  assert.deepEqual(attempts(), [1, 1, 1, 3, 1]);
+  assert.match(status.textContent, /3 attempts.*naturalist_walk_back_sprite_v002\.png.*Reload/);
+  assert(!status.hidden);
+  assert.equal(draws.length, 0);
+});
+
+test("concurrent failures retry independently and report only exhausted sprites together", () => {
+  const { sheets, attempts, status, draws, key, run } = loadingPreview();
+  const { left, right, front, back, turn } = sheets;
+  left[0].onerror();
+  right[0].onerror();
+  turn[0].onerror();
+  front[0].onload();
+  back[0].onload();
+  right[1].onload();
+  left[1].onerror();
+  turn[1].onerror();
+  left[2].onerror();
+  assert.equal(status.textContent, undefined);
+  turn[2].onerror();
+  assert.deepEqual(attempts(), [2, 3, 1, 1, 3]);
+  assert.match(status.textContent, /naturalist_walk_left_sprite_v002\.png/);
+  assert.match(status.textContent, /naturalist_turn_sprite_v001\.png/);
+  assert.doesNotMatch(status.textContent, /right/);
+  assert(!status.hidden);
+  key("a");
+  run(60);
+  assert.equal(draws.length, 0);
 });

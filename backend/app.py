@@ -168,4 +168,14 @@ def create_app(db=None):
         except ValueError as exc:
             return jsonify(error=str(exc)), 422
 
+    @app.get("/api/creatures/<key>")
+    @login_required
+    def creature_detail(key):
+        row = creatures.find_one({"_id": key}, {"_id": 0, "canonical": 0})
+        if row is None:
+            return jsonify(error="Unknown specimen."), 404
+        response = jsonify(row)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
     return app

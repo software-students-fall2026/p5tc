@@ -125,3 +125,29 @@ class AccessTests(unittest.TestCase):
         })
         self.assertEqual(login.location, "/game/")
         self.assertEqual(visitor.get("/").location, "/game/")
+
+    def test_creature_detail(self):
+        """Readers see the same fields for seeded and player-created creatures."""
+        created, _ = self.create(self.a, "Amber")
+        items = self.b.get("/api/archive").json["items"]
+        expected = {item["id"]: item for item in items}
+        for key in ("lantern_fox", created):
+            with self.subTest(key=key):
+                response = self.b.get(f"/api/creatures/{key}")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json, expected[key])
+
+    def test_creature_detail_missing(self):
+        """A signed-in reader gets the usual error for an unknown ID."""
+        response = self.a.get("/api/creatures/missing")
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.json, {"error": "Unknown specimen."})
+
+    def test_creature_detail_requires_login(self):
+        """An anonymous request cannot reveal whether a creature exists."""
+        visitor = self.a.application.test_client()
+        for key in ("lantern_fox", "missing"):
+            with self.subTest(key=key):
+                response = visitor.get(f"/api/creatures/{key}")
+                self.assertEqual(response.status_code, 401)
+                self.assertEqual(response.json, {"error": "Sign in again."})

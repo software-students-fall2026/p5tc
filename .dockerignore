@@ -17,6 +17,8 @@
 !Assets/
 !Assets/lobby/
 !Assets/character/
+!Assets/character/walking.js
+!Assets/character/walking.css
 !Assets/ui/
 !Assets/creatures/
 !Assets/*/final/

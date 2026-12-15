@@ -6,6 +6,13 @@
 | botanical_archive | botanical_archive_concept_v001.png | concept | review |
 | hall | hall_background_v001.png | background | review |
 | naturalist | naturalist_sprite_v001.png | sprite | review |
+| naturalist_walk_side | naturalist_walk_side_sprite_v001.png | sprite | review |
+| naturalist_walk_depth | naturalist_walk_depth_sprite_v004.png | sprite | review |
+| naturalist_walk_right | naturalist_walk_right_sprite_v003.png | sprite | review |
+| naturalist_walk_left | naturalist_walk_left_sprite_v002.png | sprite | review |
+| naturalist_walk_front | naturalist_walk_front_sprite_v003.png | sprite | review |
+| naturalist_walk_back | naturalist_walk_back_sprite_v002.png | sprite | review |
+| naturalist_turn | naturalist_turn_sprite_v001.png | sprite | review |
 | plaque | plaque_ui_panel_v001.png | ui_panel | review |
 | paper | paper_background_v001.png | background | review |
 | lantern_fox | lantern_fox_portrait_v001.png | portrait | review |

@@ -1,18 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advance, connections, createDraft, graphPositions, Navigation, nearby, owns } from "../model.js";
+import { connections, createDraft, graphPositions, Navigation, nearby, owns } from "../model.js";
 
-test("walk uses elapsed time, stops on release and stays inside the hall", () => {
-    const initial = { x: 960, facing: 1 };
-    assert.deepEqual(advance(initial, new Set(["a"]), 1), { x: 450, facing: -1 });
-    assert.equal(advance(initial, new Set(), 1), initial);
-    assert.equal(advance(initial, new Set(["a", "d"]), 1), initial);
-    assert.equal(advance(initial, new Set(["d"]), 5).x, 1830);
-    assert.equal(advance(initial, new Set(["a"]), 5).x, 90);
-    assert.equal(nearby(530), "archive");
-    assert.equal(nearby(531), undefined);
-    assert.equal(nearby(1375), "compose");
-    assert.equal(nearby(960), undefined);
+test("station access requires both feet position and depth at the correct furniture", () => {
+    assert.equal(nearby({ x: 530, y: 864 }), "archive");
+    assert.equal(nearby({ x: 531, y: 869 }), undefined);
+    assert.equal(nearby({ x: 340, y: 905 }), undefined);
+    assert.equal(nearby({ x: 148, y: 904 }), "archive");
+    assert.equal(nearby({ x: 1375, y: 878 }), "compose");
+    assert.equal(nearby({ x: 1772, y: 918 }), "compose");
+    assert.equal(nearby({ x: 1565, y: 877 }), undefined);
+    assert.equal(nearby({ x: 1565, y: 919 }), undefined);
+    assert.equal(nearby({ x: 960, y: 869 }), undefined);
 });
 
 test("Back restores the original graph and cabinet scroll", () => {

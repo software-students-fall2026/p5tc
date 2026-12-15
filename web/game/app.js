@@ -1,4 +1,4 @@
-import { advance, createDraft, HEIGHT, Navigation, nearby, owns, WIDTH } from "./model.js";
+import { createDraft, HEIGHT, Navigation, nearby, owns, WIDTH } from "./model.js";
 import { renderPage } from "./views.js";
 
 const stage = document.querySelector("#stage");
@@ -6,13 +6,10 @@ const lobby = document.querySelector("#lobby");
 const surface = document.querySelector("#scene");
 const playerNode = document.querySelector("#player");
 const status = document.querySelector("#status");
-const account = document.querySelector("#username");
 const logout = document.querySelector("#logout");
 const prompts = [...lobby.querySelectorAll("[data-station]")];
 const nav = new Navigation();
-const keys = new Set();
 const state = { items: [], actor: "", draft: null, nav };
-let player = { x: 960, facing: 1 };
 let csrf = "";
 let pending;
 let entering = false;
@@ -28,7 +25,6 @@ function apply(data) {
     state.items = data.items;
     state.actor = data.actor;
     csrf = data.csrf;
-    account.textContent = data.username;
     logout.hidden = false;
 }
 
@@ -61,6 +57,7 @@ function draw(focus = true) {
     const active = nav.page.name !== "lobby";
     lobby.hidden = active;
     surface.hidden = !active;
+    walk.setActive(!active);
     if (active) {
         surface.replaceChildren(renderPage(state, act));
         const scroller = surface.querySelector("[data-scroll]");
@@ -70,7 +67,6 @@ function draw(focus = true) {
         surface.replaceChildren();
         if (focus) lobby.focus({ preventScroll: true });
     }
-    keys.clear();
 }
 
 function open(name, key) {
@@ -87,10 +83,12 @@ function beginEdit(key) {
     open("compose", key);
 }
 
-async function interact() {
-    const station = nearby(player.x);
+async function interact(requestedStation) {
+    const station = nearby(walk.player);
     if (!station || entering || nav.page.name !== "lobby") return;
+    if (requestedStation && requestedStation !== station) return;
     entering = true;
+    walk.setActive(false);
     const intent = ++generation;
     tell("Opening the archive…");
     try {
@@ -102,12 +100,18 @@ async function interact() {
     } catch (error) {
         if (generation === intent) tell(error.message);
     } finally {
-        entering = false;
+        if (intent === generation) {
+            entering = false;
+            if (nav.page.name === "lobby") walk.setActive(true);
+        }
     }
 }
 
 function back() {
-    if (nav.page.name === "lobby") generation++;
+    if (nav.page.name === "lobby") {
+        generation++;
+        entering = false;
+    }
     if (nav.page.name === "compose") {
         const { original, values } = state.draft;
         if (original !== JSON.stringify(values) && !confirm("Discard unsaved changes?")) return;
@@ -195,6 +199,12 @@ logout.addEventListener("click", async () => {
     }
 });
 
+for (const prompt of prompts) {
+    prompt.addEventListener("click", () => {
+        if (!prompt.hidden) interact(prompt.dataset.station);
+    });
+}
+
 document.addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.repeat && !saving) {
         if (nav.page.name !== "lobby" || entering) {
@@ -203,13 +213,9 @@ document.addEventListener("keydown", event => {
         }
         return;
     }
-    if (nav.page.name !== "lobby" || event.ctrlKey || event.altKey || event.metaKey) return;
-    const key = event.key.toLowerCase();
-    if (["a", "d"].includes(key)) { event.preventDefault(); keys.add(key); }
-    if (key === "e" && !event.repeat) interact();
+    if (nav.page.name !== "lobby" || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key.toLowerCase() === "e" && !event.repeat) interact();
 });
-document.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
-window.addEventListener("blur", () => keys.clear());
 
 function fit() {
     const scale = Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
@@ -218,17 +224,14 @@ function fit() {
 window.addEventListener("resize", fit);
 fit();
 
-let previous;
-function frame(now) {
-    if (nav.page.name === "lobby") {
-        player = advance(player, keys, Math.min(0.05, (now - (previous ?? now)) / 1000));
-        playerNode.style.left = player.x + "px";
-        playerNode.style.setProperty("--facing", player.facing);
-        const station = nearby(player.x);
+const walk = window.createHallWalk({
+    stage: lobby,
+    actor: playerNode,
+    art: "/art/character/",
+    onError: tell,
+    onMove(player) {
+        const station = nearby(player);
         for (const prompt of prompts) prompt.hidden = prompt.dataset.station !== station;
-    }
-    previous = now;
-    requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
+    },
+});
 load().catch(error => tell(error.message));

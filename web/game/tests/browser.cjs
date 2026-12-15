@@ -9,6 +9,8 @@ const base = "https://field-archives.test";
 const files = new Map([
     ["/game/", ["web/game/index.html", "text/html"]],
     ["/game/site.css", ["web/game/site.css", "text/css"]],
+    ["/game/walking.css", ["Assets/character/walking.css", "text/css"]],
+    ["/game/walking.js", ["Assets/character/walking.js", "application/javascript"]],
     ...["app", "model", "views"].map(name => [`/game/${name}.js`,
         [`web/game/${name}.js`, "application/javascript"]]),
 ]);
@@ -19,11 +21,21 @@ function row(id, name, creator, slot, outgoing = []) {
         tags: [], portrait: "unknown_portrait_v001.png", revision: 1, outgoing };
 }
 
+async function resizeStage(page, width, height) {
+    await page.setViewportSize({ width, height });
+    // The game's resize handler updates the stage transform after the viewport changes.
+    await page.waitForFunction(({ width, height }) => {
+        const box = document.querySelector("#stage").getBoundingClientRect();
+        const scale = Math.min(width / 1920, height / 1080);
+        return Math.abs(box.width - 1920 * scale) < 0.5 && Math.abs(box.height - 1080 * scale) < 0.5;
+    }, { width, height });
+}
+
 async function run() {
     const browser = await chromium.launch(process.env.ARCHIVE_BROWSER_CHANNEL
         ? { channel: process.env.ARCHIVE_BROWSER_CHANNEL } : {});
     try {
-        const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+        const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: true });
         const errors = [];
         page.on("pageerror", error => errors.push(error.message));
         const items = [
@@ -32,12 +44,22 @@ async function run() {
         ];
         let reads = 0;
         let writes = 0;
+        let logouts = 0;
         let releaseArchive;
         const firstArchive = new Promise(resolve => { releaseArchive = resolve; });
         await page.route("**/*", async route => {
             const request = route.request();
             const url = new URL(request.url());
             if (url.origin !== base) return route.abort();
+            if (url.pathname === "/auth/logout") {
+                assert.equal(request.method(), "POST");
+                assert.equal(request.headers()["x-csrf-token"], "fixture");
+                logouts++;
+                return route.fulfill({ json: { ok: true } });
+            }
+            if (url.pathname === "/auth/login") {
+                return route.fulfill({ contentType: "text/html", body: "<h1>Sign in</h1>" });
+            }
             let key = "";
             if (url.pathname === "/api/creatures") {
                 assert.equal(request.method(), "POST");
@@ -85,14 +107,30 @@ async function run() {
 
         await page.goto(base + "/game/", { waitUntil: "domcontentloaded" });
         await page.getByRole("img", { name: "Field naturalist" }).waitFor();
-        await page.keyboard.down("a");
+        await page.waitForFunction(() => document.querySelector("#player").style.left === "50%");
+        assert.ok(await page.locator("#sprite").evaluate(canvas =>
+            canvas.getContext("2d").getImageData(192, 230, 1, 1).data[3] > 0));
+        assert.equal(await page.locator("[data-station]:visible").count(), 0);
+        await page.keyboard.down("ArrowLeft");
         await page.locator('[data-station="archive"]').waitFor();
-        await page.keyboard.up("a");
-        assert.equal(await page.locator("#username").textContent(), "");
-        assert.ok(await page.locator("#player").evaluate(node => node.complete && node.naturalWidth > 0));
+        await page.keyboard.up("ArrowLeft");
+        await page.keyboard.down("s");
+        await page.locator('[data-station="archive"]').waitFor({ state: "hidden" });
+        await page.keyboard.up("s");
         await page.keyboard.press("e");
+        await page.keyboard.down("w");
+        await page.locator('[data-station="archive"]').waitFor();
+        await page.keyboard.up("w");
+        const logout = page.getByRole("button", { name: "Log out" });
+        assert.equal(await logout.isVisible(), false);
+        await page.getByRole("button", { name: "Open Archive" }).click();
         releaseArchive();
         await page.getByRole("heading", { name: "Field Archives" }).waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Open Archive" }).waitFor();
+        assert.ok(await logout.isVisible());
+        assert.equal(await page.locator("#lobby").getByText("Naturalist", { exact: true }).count(), 0);
+        await page.keyboard.press("e");
         await page.getByRole("button", { name: "001 Lantern Fox" }).click();
         const profile = page.locator(".overview-panels");
         const graph = profile.locator(".graph-preview");
@@ -137,10 +175,15 @@ async function run() {
         assert.equal(writes, 1);
         await page.keyboard.press("Escape");
         await page.keyboard.press("Escape");
-        await page.keyboard.down("d");
+        await resizeStage(page, 960, 540);
+        const stick = await page.locator("#stick").boundingBox();
+        await page.mouse.move(stick.x + stick.width / 2, stick.y + stick.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(stick.x + stick.width, stick.y + stick.height / 2);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector("#stick")).opacity <= .31);
+        await page.mouse.up();
         await page.locator('[data-station="compose"]').waitFor();
-        await page.keyboard.up("d");
-        await page.keyboard.press("e");
+        await page.getByRole("button", { name: "Open Compose" }).tap();
         await page.getByRole("heading", { name: "Compose a Field Record" }).waitFor();
         await page.getByLabel("Name", { exact: true }).fill("Weather Jay");
         await page.getByLabel("Habitat", { exact: true }).fill("Cloudstep Peaks");
@@ -152,14 +195,18 @@ async function run() {
         await page.getByRole("heading", { name: "Field Notes" }).waitFor();
         await page.getByRole("heading", { name: "Weather Jay" }).waitFor();
         assert.equal(writes, 2);
-        await page.setViewportSize({ width: 900, height: 900 });
+        await resizeStage(page, 900, 900);
         const box = await page.locator("#stage").boundingBox();
         assert.ok(Math.abs(box.width / box.height - 16 / 9) < 0.01);
         assert.ok(box.y > 0);
         const panels = await profile.boundingBox();
         assert.ok(panels.height > box.height * 0.75);
+        await page.keyboard.press("Escape");
+        await logout.click();
+        await page.waitForURL(base + "/auth/login");
+        assert.equal(logouts, 1);
         assert.deepEqual(errors, []);
-        console.log("Browser smoke passed: hall, arrows, ownership, creating, saving and resize");
+        console.log("Browser checks passed for movement, stations, saving, resize and logout");
     } finally {
         await browser.close();
     }

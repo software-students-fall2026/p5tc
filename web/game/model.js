@@ -1,17 +1,17 @@
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
-export const STATIONS = { archive: 340, compose: 1565 };
+// Foot positions on the strip of floor directly in front of each station.
+const STATIONS = {
+    archive: { left: 140, right: 530, back: 864, front: 904 },
+    compose: { left: 1375, right: 1780, back: 878, front: 918 },
+};
 export const FIELDS = { name: 60, habitat: 60, habits: 500, description: 4000, tags: 300 };
 
-export function nearby(x) {
-    return Object.keys(STATIONS).find(name => Math.abs(STATIONS[name] - x) <= 190);
-}
-
-export function advance(player, keys, seconds) {
-    const direction = Number(keys.has("d")) - Number(keys.has("a"));
-    if (!direction) return player;
-    const x = Math.max(90, Math.min(1830, player.x + direction * 510 * seconds));
-    return { x, facing: direction };
+export function nearby({ x, y }) {
+    return Object.keys(STATIONS).find(name => {
+        const { left, right, back, front } = STATIONS[name];
+        return x >= left && x <= right && y >= back && y <= front;
+    });
 }
 
 export function connections(items, id) {

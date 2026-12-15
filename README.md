@@ -39,7 +39,11 @@ On PowerShell, set `$env:COMPOSE_DISABLE_ENV_FILE="1"` and
 
 ## Explore
 
-- Hold A or D to walk and press E when a cabinet or desk shows the prompt.
+- Walk with WASD or the arrow keys, or drag the joystick with a mouse or
+  finger. Drag farther to speed up. The joystick fades as you approach it.
+- Walk up to the Archive cabinet on the left or the Compose desk on the
+  right. Press E, click the prompt or tap it. If you're on the front edge
+  of the floor, walk toward the furniture until the prompt appears.
 - Scroll the Archive and click a numbered specimen. The left panel opens its
   relationships and the right panel opens the full entry. Click a creature
   card in the relationship graph to explore its profile.
@@ -55,10 +59,14 @@ On PowerShell, set `$env:COMPOSE_DISABLE_ENV_FILE="1"` and
 ## Development checks
 
 ```sh
-node --test web/game/tests/model.test.js
+node --test --experimental-test-coverage --test-coverage-include='web/game/*.js' --test-coverage-include='Assets/character/*.js' --test-coverage-lines=80 web/game/tests/*.test.js Assets/character/tests/*.test.mjs
 python -m pip install -r backend/requirements.txt
 python -m unittest discover -s backend/tests -v
 ```
+
+The [walk study](Assets/character/walk_preview.html) and the game share
+`Assets/character/walking.js` and `walking.css`. Docker serves both under
+`/game/`. The frame inspector is only part of the walk study.
 
 The browser smoke test uses Playwright as a development tool and mocks HTTP.
 With Playwright installed, run `node web/game/tests/browser.cjs`. Set
@@ -71,6 +79,15 @@ The [client](web/game/) consumes the [Flask service](backend/). The
 and 34 directed connections. Browse the
 [asset preview](Assets/asset_preview.html) and [manifest](Assets/AssetManifest.md).
 The [course instructions](instructions-agentic.md) describe the team deliverables.
+
+### Character B artwork
+
+The lobby uses the [Waterpaint profile](.agents/skills/art-style-library/references/styles/waterpaint.md)
+from [Art Style Library](.agents/skills/art-style-library/SKILL.md). The checkout
+includes the Waterpaint references supplied with the brief. The
+[pose studies](Assets/character/pose_prompts.md) and
+[walking cycles](Assets/character/walk_prompts.md) record the prompts and
+source sheets used for B.
 
 ## Earlier static preview — The Fern Postern
 

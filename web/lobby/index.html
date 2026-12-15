@@ -18,7 +18,7 @@
           height="941"
           alt="A sunlit fern terrarium stands between the Compose writing desk on the left and the Archive cabinet on the right.">
         <canvas class="wizard" width="1152" height="1440"
-                role="img" aria-label="A young wizard in the study. Walk with WASD or the arrow keys."></canvas>
+                role="img" aria-label="A young wizard in the study. Walk with the joystick, WASD or the arrow keys."></canvas>
       </div>
     </div>
     <div class="portrait-prompt window-prompt">
@@ -41,6 +41,18 @@
       </svg>
       <p>Rotate your device</p>
       The study is best viewed in landscape.
+    </div>
+    <div class="joystick" role="group" aria-label="Walk by dragging the joystick, or use WASD or the arrow keys.">
+      <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width=".6"/>
+        <path d="M50 9l6 7-6-2-6 2z M91 50l-7 6 2-6-2-6z
+                 M50 91l-6-7 6 2 6-2z M9 50l7-6-2 6 2 6z"/>
+        <g transform="rotate(45 50 50)">
+          <path d="M50 7l1.5 3-1.5 3-1.5-3z M93 50l-3 1.5-3-1.5 3-1.5z
+                   M50 93l-1.5-3 1.5-3 1.5 3z M7 50l3-1.5 3 1.5-3 1.5z"/>
+        </g>
+      </svg>
+      <span class="knob" aria-hidden="true"></span>
     </div>
   </main>
 </body>

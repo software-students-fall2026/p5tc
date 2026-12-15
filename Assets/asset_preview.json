@@ -34,6 +34,41 @@
       "path": "character/final/naturalist_sprite_v001.png"
     },
     {
+      "asset_id": "naturalist_walk_side",
+      "file": "naturalist_walk_side_sprite_v001.png",
+      "path": "character/final/naturalist_walk_side_sprite_v001.png"
+    },
+    {
+      "asset_id": "naturalist_walk_depth",
+      "file": "naturalist_walk_depth_sprite_v004.png",
+      "path": "character/final/naturalist_walk_depth_sprite_v004.png"
+    },
+    {
+      "asset_id": "naturalist_walk_right",
+      "file": "naturalist_walk_right_sprite_v003.png",
+      "path": "character/final/naturalist_walk_right_sprite_v003.png"
+    },
+    {
+      "asset_id": "naturalist_walk_left",
+      "file": "naturalist_walk_left_sprite_v002.png",
+      "path": "character/final/naturalist_walk_left_sprite_v002.png"
+    },
+    {
+      "asset_id": "naturalist_walk_front",
+      "file": "naturalist_walk_front_sprite_v003.png",
+      "path": "character/final/naturalist_walk_front_sprite_v003.png"
+    },
+    {
+      "asset_id": "naturalist_walk_back",
+      "file": "naturalist_walk_back_sprite_v002.png",
+      "path": "character/final/naturalist_walk_back_sprite_v002.png"
+    },
+    {
+      "asset_id": "naturalist_turn",
+      "file": "naturalist_turn_sprite_v001.png",
+      "path": "character/final/naturalist_turn_sprite_v001.png"
+    },
+    {
       "asset_id": "plaque",
       "file": "plaque_ui_panel_v001.png",
       "path": "ui/final/plaque_ui_panel_v001.png"

@@ -4,6 +4,9 @@ body {
 }
 
 .room {
+  --stick-size: min(clamp(160px, 24vmin, 200px), 45vmin);
+  --stick-gap: clamp(16px, 4vmin, 40px);
+  --stick-bottom: max(var(--stick-gap), env(safe-area-inset-bottom));
   position: relative;
   isolation: isolate;
   display: grid;
@@ -53,6 +56,55 @@ body {
   pointer-events: none;
 }
 
+.joystick {
+  position: fixed;
+  bottom: var(--stick-bottom);
+  right: max(var(--stick-gap), env(safe-area-inset-right));
+  width: var(--stick-size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffe8b6e0;
+  background: radial-gradient(circle, #321d13a6, #46291570 64%, #26140799);
+  box-shadow: inset 0 0 0 2px #ffdfa2b3, inset 0 0 18px #33190494,
+    0 1px 3px #2b160c99, 0 5px 16px #230e0738;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.joystick svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #3c1f07);
+}
+
+.joystick .knob {
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 37% 25%, #fff4d5f0, #f2c688e0 48%, #af6c32de 84%);
+  box-shadow: inset 0 0 0 2px #fff0c4c9, inset 0 0 0 5px #a460273d,
+    0 2px 3px #2a120894, 0 5px 12px #1b0b05a6;
+  pointer-events: none;
+}
+
+.joystick.dragging {
+  cursor: grabbing;
+  color: #ffedc9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .joystick:not(.dragging) .knob {
+    transition: transform 120ms ease-out;
+  }
+}
+
 .portrait-prompt {
   display: none;
 }
@@ -75,6 +127,8 @@ body {
 
 @media (orientation: portrait) {
   .room {
+    box-sizing: border-box;
+    padding-bottom: calc(var(--stick-size) + var(--stick-bottom) + 1rem);
     grid-template-rows: auto auto;
     align-content: center;
     align-content: safe center;
@@ -92,7 +146,7 @@ body {
   }
 
   .portrait-prompt {
-    padding: 0 1rem env(safe-area-inset-bottom);
+    padding: 0 1rem;
     text-align: center;
     font: clamp(1rem, 2.4vw, 1.25rem) / 1.5 Georgia, serif;
     color: #ecd9bb;

@@ -1,0 +1,15 @@
+/* Shared with the game's 1920px hall, where a 470px cutout reads as 288px. */
+.naturalist { position: absolute; width: 12.26%; transform: translate(-50%, -96.484375%) }
+.naturalist::before { content: ""; position: absolute; inset: 92% 14% 0;
+  background: radial-gradient(ellipse, #4b2a15a8, #76452445 52%, transparent 72%) }
+.naturalist canvas { position: relative; display: block; width: 100% }
+#stick { position: absolute; bottom: 4%; right: 2.25%; width: clamp(114px, 16%, 192px);
+  aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; touch-action: none;
+  transition: opacity 100ms ease-out;
+  user-select: none; cursor: grab; background: #3828184d; border: 2px solid #ffefbdad;
+  box-shadow: 0 1px 6px #39281155, inset 0 0 0 5px #67401c38 }
+#stick::before { content: ""; position: absolute; inset: 13%; border-radius: 50%;
+  border: 1px dashed #fff2bf93 }
+#knob { width: 42%; aspect-ratio: 1; border-radius: 50%; background: #ffedc0a8;
+  border: 2px solid #fff2cb; box-shadow: 0 2px 8px #44270f6b, inset 0 -6px 12px #8a511c45 }
+#stick:active { cursor: grabbing; background: #38281875 }

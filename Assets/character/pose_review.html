@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character B · Field Archives</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f7f2e7; color: #282f22; font: 15px/1.45 system-ui, sans-serif }
+  main { width: min(1040px, 95%); margin: 24px auto }
+  header, nav, footer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+  header, footer { justify-content: space-between }
+  h1 { font: 34px Georgia, serif; margin: 0 }
+  small { color: #78582e; font-size: 11px; letter-spacing: .16em; text-transform: uppercase }
+  button, a { color: #274636; font: inherit }
+  button { background: transparent; border: 1px solid #c7bca6; padding: 8px 14px;
+    min-height: 44px; border-radius: 6px; cursor: pointer }
+  button:hover { background: #ebe3d1 }
+  button[aria-pressed=true], #play { background: #294d3b; border-color: #294d3b; color: #fff9e8 }
+  button:focus-visible, a:focus-visible { outline: 3px solid #aa6323; outline-offset: 2px }
+  #stage { position: relative; overflow: hidden; aspect-ratio: 16/9; border-radius: 9px; margin: 15px 0 }
+  #hall { position: absolute; inset: 0; background: url("../lobby/final/hall_background_v001.png") center / cover;
+    transform-origin: 50% 80% }
+  .detail #hall { transform: scale(2.4) }
+  .pose { display: block; aspect-ratio: 3/4; background-size: 400% 200%; background-repeat: no-repeat }
+  /* A 467px drawing reads as 288px on the 1920 × 1080 stage. */
+  #actor { position: absolute; width: 12.33%; left: 50%; top: 80.46% }
+  #frames { display: grid; grid-template-columns: repeat(var(--count), 1fr); gap: 7px; margin: 14px 0 }
+  #frames button { padding: 5px; background: #fffcf4; color: #57472f; font-size: 12px }
+  #frames button[aria-current=true] { box-shadow: inset 0 0 0 2px #294d3b; background: #edead5 }
+  #frames .pose { width: min(100%, 82px); margin: 0 auto }
+  #play { min-width: 85px }
+  #position { margin-left: auto; font-variant-numeric: tabular-nums }
+  #error { color: #872720 }
+  @media (max-width: 680px) {
+    main { margin: 12px auto }
+    h1 { font-size: 26px }
+    nav { gap: 4px }
+    button { padding: 6px 9px; font-size: 14px }
+    #frames { grid-template-columns: repeat(4, 1fr) }
+  }
+</style>
+<main>
+  <header>
+    <div><small>Field Archives · Waterpaint</small><h1>Character B</h1></div>
+    <nav aria-label="View">
+      <button id="detail" aria-pressed="true">Detail</button>
+      <button id="scale" aria-pressed="false">Hall scale</button>
+    </nav>
+  </header>
+  <div id="stage" class="detail">
+    <div id="hall"><span id="actor" class="pose" role="img"></span></div>
+  </div>
+  <p id="error" hidden></p>
+  <nav id="clips" aria-label="Choose a pose sequence"></nav>
+  <div id="frames" role="group" aria-label="Select a frame"></div>
+  <footer>
+    <nav aria-label="Frame controls">
+      <button id="prev">Previous</button>
+      <button id="play">Play</button>
+      <button id="next">Next</button>
+      <span id="position"></span>
+    </nav>
+    <a href="walk_preview.html">Try the full walk cycles</a>
+    <a id="sheet" href="final/naturalist_walk_side_sprite_v001.png">Open pose sheet</a>
+    <a href="../asset_preview.html">All assets</a>
+  </footer>
+</main>
+<script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const side = "final/naturalist_walk_side_sprite_v001.png";
+  const depth = "final/naturalist_walk_depth_sprite_v004.png";
+  const turn = "final/naturalist_turn_sprite_v001.png";
+  // Each entry records the body center and foot baseline inside a 384 × 512 cell.
+  const clips = [
+    { name: "Right", file: side, start: 0, feet: [[212,483],[188,478],[197,479],[172,479]] },
+    { name: "Left", file: side, start: 4, feet: [[193,480],[189,480],[175,479],[173,480]] },
+    { name: "Toward", file: depth, start: 0, feet: [[211,477],[211,477],[209,477],[208,480]] },
+    { name: "Away", file: depth, start: 4, feet: [[204,475],[205,477],[202,477],[202,477]] },
+    { name: "Turn", file: turn, start: 0, feet: [
+      [230,484],[198,486],[184,485],[180,482],[214,483],[188,483],[191,484],[176,484]
+    ] }
+  ];
+  let clip, index, timer;
+  function pose(element, frame) {
+    const cell = clip.start + frame;
+    element.style.backgroundImage = 'url("' + clip.file + '")';
+    element.style.backgroundPosition = (cell % 4 * 100 / 3) + "% " + Math.floor(cell / 4) * 100 + "%";
+  }
+  function show(frame) {
+    const count = clip.feet.length;
+    index = (frame + count) % count;
+    const actor = byId("actor");
+    const [x, y] = clip.feet[index];
+    pose(actor, index);
+    actor.style.transform = "translate(" + (-x / 384 * 100) + "%," + (-y / 512 * 100) + "%)";
+    actor.setAttribute("aria-label", clip.name + ", frame " + (index + 1));
+    byId("position").textContent = (index + 1) + " / " + count;
+    [...byId("frames").children].forEach((btn, i) => btn.setAttribute("aria-current", i === index));
+  }
+  function pause() {
+    clearInterval(timer);
+    timer = null;
+    byId("play").textContent = "Play";
+  }
+  function step(frame) { pause(); show(frame); }
+  function select(selected) {
+    clip = selected;
+    byId("sheet").href = clip.file;
+    [...byId("clips").children].forEach((btn, i) => btn.setAttribute("aria-pressed", clips[i] === clip));
+    const frames = byId("frames");
+    frames.style.setProperty("--count", clip.feet.length);
+    frames.replaceChildren(...clip.feet.map((_, i) => {
+      const button = document.createElement("button");
+      const image = document.createElement("span");
+      image.className = "pose";
+      pose(image, i);
+      button.append(image, String(i + 1));
+      button.setAttribute("aria-label", clip.name + ", frame " + (i + 1));
+      button.onclick = () => step(i);
+      return button;
+    }));
+    step(0);
+  }
+  for (const clip of clips) {
+    const button = document.createElement("button");
+    button.textContent = clip.name;
+    button.onclick = () => select(clip);
+    byId("clips").append(button);
+  }
+  for (const file of [side, depth, turn]) {
+    const image = new Image();
+    image.onerror = () => {
+      byId("error").hidden = false;
+      byId("error").textContent = "Could not load " + file;
+    };
+    image.src = file;
+  }
+  function zoom(detail) {
+    byId("stage").classList.toggle("detail", detail);
+    byId("detail").setAttribute("aria-pressed", detail);
+    byId("scale").setAttribute("aria-pressed", !detail);
+  }
+  byId("detail").onclick = () => zoom(true);
+  byId("scale").onclick = () => zoom(false);
+  byId("prev").onclick = () => step(index - 1);
+  byId("next").onclick = () => step(index + 1);
+  byId("play").onclick = () => {
+    if (timer) return pause();
+    timer = setInterval(() => show(index + 1), 260);
+    byId("play").textContent = "Pause";
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+  select(clips[0]);
+</script>
+</html>

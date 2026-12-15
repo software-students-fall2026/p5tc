@@ -49,16 +49,13 @@ h1, h2 { font-weight: 400 }
     background: url("/art/lobby/hall_background_v001.png") center / cover;
     user-select: none;
 }
-#player {
-    position: absolute;
-    left: 960px;
-    bottom: 211px;
-    height: 288px;
-    transform: translateX(-50%) scaleX(var(--facing, 1));
-    filter: drop-shadow(0 5px 3px #34262262);
+#stick {
+    /* Preserve the preview's on-screen diameter inside the scaled game stage. */
+    width: min(20%, clamp(calc(114px / var(--scale)), 16%, calc(192px / var(--scale))));
 }
 .station {
     position: absolute;
+    z-index: 1;
     transform: translateX(-50%);
     width: 350px;
     height: 110px;
@@ -72,7 +69,31 @@ h1, h2 { font-weight: 400 }
 }
 .station-archive { left: 340px; top: 415px }
 .station-compose { left: 1565px; top: 455px }
-.station kbd { position: absolute; top: 88px; background: var(--forest); color: var(--paper) }
+.station button {
+    position: absolute;
+    top: 88px;
+    padding: 0;
+    width: max(58px, calc(32px / var(--scale, 1)));
+    aspect-ratio: 1;
+    font-size: max(32px, calc(18px / var(--scale, 1)));
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    touch-action: manipulation;
+}
+/* The stage scales down on phones. Keep a 44px minimum tap area around the key. */
+.station button::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, calc(44px / var(--scale, 1)));
+    aspect-ratio: 1;
+}
+.station button:active { background: #182d25 }
+@media (max-width: 600px), (max-height: 338px) {
+    /* Keep the enlarged tap target clear of the joystick on small screens. */
+    .station button { top: auto; bottom: 106px }
+}
 kbd {
     font: inherit;
     background: var(--paper);
@@ -81,17 +102,12 @@ kbd {
     border: 2px solid var(--gold);
     border-radius: 6px;
 }
-.hints { position: absolute; bottom: 39px; width: 100%; text-align: center; color: var(--paper) }
+.hints { position: absolute; bottom: 39px; width: 100%; text-align: center; color: var(--paper); pointer-events: none }
 .hints span { margin-left: 22px; font-size: 26px; letter-spacing: .1em }
-.account {
+#logout {
     position: absolute;
     top: 28px;
     right: 33px;
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    color: #fff5df;
-    text-shadow: 0 2px 4px #211e14;
 }
 #status {
     position: absolute;

@@ -102,6 +102,97 @@ rendering check kept the head and shoes in view across 555 frames at
 dummy file setup for `test_secret_files`. Codex left the protections
 and test intact and recorded the blocked check separately.
 
+### 2026-12-14 — Lobby joystick (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 approved a large translucent joystick in the bottom-right
+corner and left Compose and Archive for later. Codex anchored the control
+outside the moving painting so the wizard can walk without shifting the
+stick under a finger.
+
+Mouse and touch share one captured pointer. Simulating key presses would
+discard small changes in drag distance, and a second animation loop could
+move the wizard twice per frame. The joystick supplies direction and
+strength to the same walker as the keyboard. We keep tracking held keys
+during a drag so releasing the stick restores WASD or arrow input.
+
+### 2026-12-14 — Character B pose review (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 chose Waterpaint B and asked to review walking and turning
+before switching the live character. Codex kept the original naturalist
+sprite available and registered three separate review sheets. Each sheet
+has its own asset ID so it can be revised without replacing the others.
+The first three depth studies had repeated steps or background color.
+The fourth keeps alternating steps and transparent space around each pose.
+
+The pose viewer uses the existing hall and separate HTML controls. This
+lets the reviewer compare the same frames at the hall scale and close up
+without baking labels or scenery into the art. Playback timing is provisional.
+
+### 2026-12-14 — Station buttons (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 requested mouse and touch access to both E prompts. Codex
+used native buttons and the same station check as keyboard E. Separate
+touch and click handlers could open a station twice for one tap. The
+buttons stay independent of the artwork and the pending movement changes.
+
+### 2026-12-14 — Character B walk cycles (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 chose frame-by-frame animation and requested a playable
+review before integration. Codex kept the first pose studies intact and
+packed ten drawings for each side and eight for each depth direction.
+Whole drawings preserve B’s proportions through each step. Stretching
+the legs between poses could distort the boots and coat.
+
+The review page uses distance traveled to time the steps, so easing off
+the joystick slows the gait. A separate close-up loop lets the reviewer
+check both footfalls even when the hall floor limits forward travel.
+The live client keeps its existing character pending review.
+
+### 2026-12-14 — Joystick visibility (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 asked to keep the joystick in place and leave B visible
+near it. Codex used the distance on screen to fade the whole control
+to 30% opacity and restore it as B moves away. A fixed location in the
+hall would trigger the fade too early when the camera pans on phones.
+The joystick keeps its original size and responds throughout the fade.
+
+### 2026-12-14 — Main hall integration (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 approved the walk study and requested integration into
+Jacky’s game before any commit or push. The game and study now share
+the same sprite renderer, movement loop and joystick. Docker copies
+the two shared files into the game client. Keeping them beside the
+study also lets the existing Assets preview run on its own.
+
+The cabinet and desk use B’s foot position in both directions. Checking
+only the horizontal position allowed interactions from the front edge
+of the floor. Keyboard E and the buttons call the same station check.
+Entering a station releases the joystick and held keys immediately so
+returning from a form requires fresh input.
+
+The 12 game and walk study tests passed with 95.34% line coverage.
+The 22 earlier lobby tests passed. Docker Compose configuration and
+the build file list passed local checks. The session could not connect
+to the Docker engine, and browser access to localhost was blocked.
+Codex prepared a separate offline trial with temporary sample records
+and left the existing backend untouched.
+
+### 2026-12-15 — Lobby privacy and resize checks (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 asked to hide the lobby username and keep Log out working.
+Codex removed the name from the lobby markup and stopped inserting it
+after archive requests. The client still uses the session information
+needed for logout and record ownership. The tests check that a failed
+logout can be retried and that success returns the player to sign-in.
+
+The browser test waits for the rendered stage to match the intended
+size before measuring the joystick. A fixed delay could finish before
+the resize handler ran. The same check covers the square viewport.
+
+The local exclusion covered the whole art library. Codex selected the
+four Waterpaint files from the supplied brief so the team can review
+the profile and both examples without adding the unrelated styles.
+
 ## Agent safeguards — ShiqiWang1115
 
 ### 2026-12-11 — Why I chose Codex (ShiqiWang1115)

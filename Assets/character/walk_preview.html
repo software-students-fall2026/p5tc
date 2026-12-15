@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character B · Walk study · Field Archives</title>
+<link rel="stylesheet" href="walking.css">
+<script src="walking.js" defer></script>
+<script src="walk_preview.js" defer></script>
+<style>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; color: #243e32; background: #f6f2e8; font: 15px/1.45 system-ui, sans-serif }
+  main { width: min(1200px, 95%, max(780px, (100svh - 205px) * 16 / 9)); margin: 3vh auto }
+  header, footer, nav, .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+  header, .row, footer { justify-content: space-between }
+  h1 { margin: 0; font: 36px/1.2 Georgia, serif; letter-spacing: -.02em }
+  small { color: #79552d; font: 600 11px/1.8 system-ui; text-transform: uppercase; letter-spacing: .16em }
+  button, a { font: inherit; color: inherit; touch-action: manipulation }
+  button { border: 1px solid #bdb6a2; border-radius: 7px; background: #fcfaf3; min-height: 44px;
+    min-width: 44px; padding: 8px 15px; cursor: pointer }
+  button:hover { background: #ece6d5 }
+  button[aria-pressed=true], #play { color: #fffaf0; border-color: #284c3a; background: #284c3a }
+  button:focus-visible, a:focus-visible { outline: 3px solid #b36323; outline-offset: 2px }
+  #play { min-width: 80px }
+  #counter { font-variant-numeric: tabular-nums; min-width: 65px; text-align: center }
+  kbd { display: inline-block; border: 1px solid #bdb6a2; border-bottom-width: 2px;
+    background: #fffbf2; padding: 1px 7px; border-radius: 4px; font: 600 13px/1.5 system-ui }
+  footer { margin: 15px 0 0; border-top: 1px solid #d3cbb8; padding-top: 12px; color: #635436; font-size: 13px }
+  #stage { position: relative; overflow: hidden; aspect-ratio: 16/9; margin: 16px 0;
+    border-radius: 10px; background: #e1ceaf; box-shadow: 0 4px 14px #6448281c }
+  #hall { position: absolute; height: 100%; aspect-ratio: 16/9; transform-origin: 50% 80.46%;
+    background: url("../lobby/final/hall_background_v001.png") center / cover }
+  .inspecting #hall { transform: scale(2.55) }
+  #status { position: absolute; inset: 0; display: grid; place-items: center; background: #f6f2e8dd }
+  @media (max-width: 740px) {
+    body { font-size: 14px }
+    main { margin: 12px auto }
+    h1 { font-size: 26px }
+    nav { gap: 4px }
+    button { padding: 7px 9px }
+    #stage { margin: 10px 0 }
+    .row { justify-content: center }
+    #stick { right: 3% }
+  }
+  @media (max-aspect-ratio: 4/5) {
+    #stage { aspect-ratio: 4/5 }
+    #stick { bottom: 2%; width: 32% }
+  }
+  @media (max-height: 540px) and (orientation: landscape) {
+    main { width: min(100%, (100svh - 56px) * 16 / 9); margin: 0 auto }
+    header small { display: none }
+    h1 { font-size: 22px }
+    #stage { margin: 6px 0 }
+    #stick { width: 20% }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><small>Field Archives · Walk study</small><h1>Character B</h1></div>
+    <nav aria-label="Preview mode">
+      <button id="roam" aria-pressed="true">Walk the hall</button>
+      <button id="inspect" aria-pressed="false">Inspect frames</button>
+    </nav>
+  </header>
+  <div id="stage">
+    <div id="hall">
+      <div id="actor" class="naturalist"><canvas id="sprite" width="384" height="512" role="img" aria-label="Naturalist B"></canvas></div>
+    </div>
+    <div id="stick" role="group" aria-label="Drag to walk"><div id="knob"></div></div>
+    <div id="status" role="status">Loading the walk sheets…</div>
+  </div>
+  <div id="guide" class="row">
+    <span>Move with <kbd>WASD</kbd>, the <kbd>↑ ← ↓ →</kbd> keys or the joystick. Drag farther to walk faster.</span>
+    <button id="reset">Recenter</button>
+  </div>
+  <div id="review" class="row" hidden>
+    <nav aria-label="Choose a sequence">
+      <button data-clip="right">Right</button>
+      <button data-clip="left">Left</button>
+      <button data-clip="front">Toward</button>
+      <button data-clip="back">Away</button>
+      <button data-clip="turn">Turn</button>
+    </nav>
+    <nav aria-label="Playback">
+      <button id="prev" aria-label="Previous frame">←</button>
+      <button id="play">Pause</button>
+      <button id="next" aria-label="Next frame">→</button>
+      <span id="counter"></span>
+      <button id="slow" aria-pressed="false">½ speed</button>
+    </nav>
+  </div>
+  <footer>
+    <a id="sheet" hidden>Open sprite sheet</a>
+    <a href="naturalist_walk_preview_v001.gif">Compare all four directions</a>
+    <a href="pose_review.html">Original pose studies</a>
+    <a href="../asset_preview.html">All assets</a>
+  </footer>
+</main>
+</body>
+</html>

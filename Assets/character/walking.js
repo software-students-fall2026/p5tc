@@ -202,20 +202,36 @@ window.createHallWalk = function createHallWalk({
   view.addEventListener("resize", () => { release(); draw(); });
   doc.addEventListener("visibilitychange", () => { if (doc.hidden) stop(); });
 
+  const maxAttempts = 3;
+  const failed = [];
   let remaining = Object.keys(clips).length;
-  for (const [name, clip] of Object.entries(clips)) {
-    const sheet = sheets[name] = new view.Image();
-    sheet.onerror = () => onError("Could not load " + clip.file);
-    sheet.onload = () => {
-      if (sheet.naturalWidth !== clip.count / 2 * 384 || sheet.naturalHeight !== 1024) return sheet.onerror();
+
+  function loadSheet(name, clip, attempt = 1) {
+    const sheet = new view.Image();
+    let settled = false;
+    function finish(valid) {
+      if (settled) return;
+      settled = true;
+      if (valid) sheets[name] = sheet;
+      else if (attempt < maxAttempts) return loadSheet(name, clip, attempt + 1);
+      else failed.push(clip.file);
+
       if (--remaining) return;
+      if (failed.length) {
+        onError(`Could not load character sprites after ${maxAttempts} attempts: ${failed.join(", ")}. Reload the page to try again.`);
+        return;
+      }
       ready = true;
       onReady();
       draw();
       if (keys.size || stick) wake();
-    };
+    }
+    sheet.onerror = () => finish(false);
+    sheet.onload = () => finish(sheet.naturalWidth === clip.count / 2 * 384 && sheet.naturalHeight === 1024);
     sheet.src = art + clip.file;
   }
+
+  for (const [name, clip] of Object.entries(clips)) loadSheet(name, clip);
 
   return {
     clips, speed,

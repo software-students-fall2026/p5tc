@@ -87,6 +87,13 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(self.write(self.a, dict(body, links=[pair]), a).status_code, 200)
         self.assertEqual(self.write(self.a, body, "missing").status_code, 404)
 
+    def test_health_without_login(self):
+        """Verify that visitors can check backend health without signing in."""
+        visitor = self.a.application.test_client()
+        response = visitor.get("/api/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {"status": "ok"})
+
     def test_session_and_csrf(self):
         self.assertEqual(self.a.get("/api/session").status_code, 204)
         self.assertEqual(self.a.get("/").location, "/game/")

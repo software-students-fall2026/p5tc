@@ -20,7 +20,7 @@ services:
     environment:
       ARCHIVE_STORE: ${ARCHIVE_STORE:-mock}
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/auth/login', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 5s
       retries: 12
     depends_on:

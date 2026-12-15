@@ -49,6 +49,39 @@ class AccessTests(unittest.TestCase):
         self.assertEqual(result.status_code, 201)
         return result.json["key"], payload
 
+    def test_list_creatures(self):
+        """An omitted or blank query returns the full archive in order."""
+        items = self.a.get("/api/archive").json["items"]
+        self.assertTrue(items)
+        for path in ("/api/creatures", "/api/creatures?q=", "/api/creatures?q=+"):
+            with self.subTest(path=path):
+                response = self.a.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json, items)
+
+    def test_search_creatures(self):
+        """Match literal substrings of names and habitats across authors."""
+        amber, _ = self.create(self.a, "Amber")
+        birch, _ = self.create(self.b, "Birch")
+        for query, expected in (
+            ("mBe", [amber]),
+            (" iVeR ", [amber, birch]),
+            ("Studies", []),
+            (".*", []),
+        ):
+            with self.subTest(query=query):
+                response = self.b.get("/api/creatures", query_string={"q": query})
+                self.assertEqual(response.status_code, 200)
+                self.assertIsInstance(response.json, list)
+                self.assertEqual([row["id"] for row in response.json], expected)
+
+    def test_creature_search_requires_login(self):
+        """Anonymous searches receive the usual API authentication error."""
+        visitor = self.a.application.test_client()
+        response = visitor.get("/api/creatures?q=fox")
+        self.assertEqual(response.status_code, 401)
+        self.assertTrue(response.is_json)
+
     def test_two_directions_are_independent(self):
         a, first = self.create(self.a, "Amber")
         c, second = self.create(self.b, "Copper")

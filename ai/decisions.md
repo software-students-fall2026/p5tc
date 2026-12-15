@@ -388,3 +388,11 @@ image paths so we can use our own illustrations without
 building an upload service.
 
 The MongoDB ID format still needs confirmation from Tony.
+
+### 2026-12-14 — Creature search (jessiezhang218 and Codex)
+
+GET `/api/creatures` returns a JSON list of the same records shown in the
+archive. The planned model uses different fields, so reusing `records()`
+keeps the existing fields and archive order without guessing how to map them.
+For this small archive, a case-folded substring check on name and habitat
+keeps the search literal and avoids a second database query implementation.

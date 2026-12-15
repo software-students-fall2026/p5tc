@@ -367,6 +367,12 @@ We kept the instructor's recording hooks and the original transcripts intact.
 
 ## Backend API — jessiezhang218
 
+### 2026-12-15 — Creature detail IDs (jessiezhang218 and Codex)
+
+The detail route looks up the existing string `_id` directly. Converting it
+to a MongoDB `ObjectId` would break lookups for both seeded IDs such as
+`lantern_fox` and the UUID strings assigned to new creatures.
+
 ### 2026-12-14 — API scope
 
 I split the API documentation into smaller PRs so the team

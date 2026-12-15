@@ -281,6 +281,11 @@ We kept the instructor's recording hooks and the original transcripts intact.
 I split the API documentation into smaller PRs so the team
 can review the Creature model before finalizing the endpoints.
 
+### 2026-12-15 — Creature validation tests (jessiezhang218)
+
+We reused the Flask test helpers so we could check HTTP 422 and unchanged
+records and counters together. Testing the validator alone would miss writes.
+
 ### 2026-12-14 — Creature model
 
 I made name, appearance, and habitat required.

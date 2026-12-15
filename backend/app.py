@@ -129,6 +129,10 @@ def create_app(db=None):
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.get("/api/health")
+    def health():
+        return jsonify(status="ok")
+
     @app.get("/api/session")
     @login_required
     def check_session():

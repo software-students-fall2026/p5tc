@@ -139,6 +139,19 @@ def create_app(db=None):
     def archive():
         return snapshot()
 
+    @app.get("/api/creatures")
+    @login_required
+    def list_creatures():
+        query = request.args.get("q", "").strip().casefold()
+        items = records()
+        if query:
+            items = [
+                row
+                for row in items
+                if query in row["name"].casefold() or query in row["habitat"].casefold()
+            ]
+        return jsonify(items)
+
     @app.post("/api/creatures")
     @app.put("/api/creatures/<key>")
     @login_required

@@ -163,6 +163,18 @@ kbd {
     .hints .keys { display: none }
     .hints .touch { display: inline }
 }
+#mute {
+    position: absolute;
+    top: max(2.6%, env(safe-area-inset-top));
+    left: max(1.72%, env(safe-area-inset-left));
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+}
+#mute svg { pointer-events: none }
+#mute[aria-pressed="true"] .waves, #mute[aria-pressed="false"] .cross { display: none }
 #logout {
     position: absolute;
     display: grid;

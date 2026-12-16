@@ -51,7 +51,7 @@ function draw(ctx, images, start, t) {
     }
 }
 
-export async function playArchive(canvas, player, signal) {
+export async function playArchive(canvas, player, signal, play = () => {}) {
     const images = {};
     try {
         await Promise.all(Object.entries(art).map(async ([name, src]) => {
@@ -79,7 +79,14 @@ export async function playArchive(canvas, player, signal) {
                 const t = Math.max(0, Math.floor((now - began) / 40)) * 40;
                 if (t >= 4160) return resolve(true);
                 try {
-                    if (last !== t) draw(ctx, images, start, t);
+                    if (last !== t) {
+                        draw(ctx, images, start, t);
+                        if (t < 1600 && t >= 380 && Math.floor(t / 380) !== Math.floor(last / 380)) play("step");
+                        for (let cycle = 0; cycle < 2; cycle++) {
+                            const lift = 1840 + (cycle * 23 + 7) * 40;
+                            if (last < lift && t >= lift && t < lift + 120) play("page" + cycle);
+                        }
+                    }
                     last = t;
                     id = window.requestAnimationFrame(step);
                 } catch (error) {

@@ -471,3 +471,15 @@ If artwork cannot load, open the existing editor directly.
 standing poses and cancellation flow from origin/sit (015c9f3). Store the
 two page turns as transparent frames instead of a full lobby movie so the
 explorer can approach from the player's actual position at the same scale.
+
+2026-12-15 — ShiqiWang1115, lobby sound preview.
+Use original, locally bundled shoe, paper, nib and room textures after the
+recording host was unreachable. Follow the walk phase and station animation
+frames instead of independent timers so stopping or cancelling stays quiet.
+Remember mute in browser storage and allow session-only mute if unavailable.
+
+2026-12-15 — ShiqiWang1115 approved the softer lobby mix. The original
+footsteps felt too heavy and the page turns sounded scratchy. Keep the
+lighter steps and gentler paper turns, with quill, ambience and timing
+unchanged. Serve the real WAV files in the browser test so missing clips
+are caught, and check that mute persists across a reload.

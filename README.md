@@ -2,6 +2,7 @@
 
 [![Frontend CI/CD](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml)
 [![Backend CI](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml)
+[![Deploy to DigitalOcean](https://github.com/software-students-fall2026/p5tc/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/deploy.yml)
 
 Explore a watercolor study, browse numbered creature specimens and record
 how animals interact. The game uses HTML, CSS and browser JavaScript.
@@ -62,14 +63,23 @@ Sign in again after restarting the backend.
 
 ## Production on DigitalOcean
 
-Follow the [Phase 2 runbook](docs/production.md) for Mac validation, release
-selection, server setup, public-IP HTTPS, certificate renewal and rollback.
-The separate [production Compose file](compose.production.yaml) runs the
-[backend](https://hub.docker.com/r/tonyyzzz/p5tc-backend) and
-[web](https://hub.docker.com/r/tonyyzzz/p5tc-web) images from one reviewed
-commit by digest. Wait for both main-branch publications, including the
-pending backend publishing change, before attempting a release. Deployment
-is manual. No local database or build runs on the Droplet.
+Follow the [production runbook](docs/production.md) to install the first
+release, verify IP HTTPS and schedule renewal on the 512 MB Droplet.
+Then [prepare automatic updates](docs/production.md#8-enable-automatic-updates).
+The [deployment workflow](.github/workflows/deploy.yml) checks that both
+publishers succeeded on the current full `main` SHA. It compares their
+push digests with [backend](https://hub.docker.com/r/tonyyzzz/p5tc-backend)
+and [web](https://hub.docker.com/r/tonyyzzz/p5tc-web) on Docker Hub. The
+[production stack](compose.production.yaml) pulls by digest and uses Atlas
+Free. No builds or local database run on the Droplet. Failed activation
+triggers recovery. [Manual rollback](docs/production.md#recovery-and-later-manual-releases)
+remains available.
+
+Keep the existing repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
+for publishing. Add `DEPLOY_SSH_KEY` only to the `production` environment
+restricted to the `main` branch. Set repository variables `DROPLET_IP`
+and `DEPLOY_HOST_KEY`, then set `DEPLOY_ENABLED=true` last. PRs never run
+this workflow. Keep Atlas credentials and the Flask signing key on the server.
 
 `GET /api/health` checks HTTP liveness. [`GET /api/ready`](docs/api-contract.md#4-endpoint-summary)
 also checks read access to the initialized archive. Check both before

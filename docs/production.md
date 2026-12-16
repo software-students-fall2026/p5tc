@@ -1,14 +1,16 @@
-# Phase 2 production runbook
+# DigitalOcean production runbook
 
-Tony runs these commands manually. The site uses one public IPv4 address,
-the two prebuilt linux/amd64 images and Atlas Free. There is no deployment
-workflow. The local [development stack](../compose.yaml) stays separate.
+Tony prepares the first release manually in steps 1–7. Leave
+`DEPLOY_ENABLED` unset until [step 8](#8-enable-automatic-updates).
+The 512 MB Droplet uses one public IPv4 address, two prebuilt linux/amd64
+images and Atlas Free. The [development stack](../compose.yaml) stays separate.
 
 An automatic Ubuntu upgrade exhausted memory and the kernel killed
 `localedef` before the application was deployed. After reboot Tony verified
 458 MiB physical RAM, 271 MiB available, 1 GiB temporary host swap, 5 GB
 free disk, Docker active and no failed systemd services. Recheck the host
-before each release. Treat swap as emergency capacity for the host.
+before enabling updates and monitor it thereafter. Treat swap as emergency
+capacity for the host.
 
 The backend and web containers have 160 MiB and 32 MiB RAM limits.
 [Matching combined memory and swap limits](https://docs.docker.com/engine/containers/resource_constraints/#prevent-a-container-from-using-swap)
@@ -58,8 +60,10 @@ bash scripts/smoke_production.sh
 bash scripts/test_mongodb.sh
 ```
 
-The offline checks use dummy settings and simulate failed copies, config
-validation, registry pulls, activation, restoration and certificate checks.
+The offline checks use dummy settings and simulate GitHub, Docker, SSH,
+failed copies, validation, activation, restoration and certificate checks.
+For just the deployment path, run
+`python -m unittest -v deploy.tests.test_automate deploy.tests.test_receive deploy.tests.test_install_release`.
 Both validation scripts use isolated Python to ignore `PYTHONOPTIMIZE`.
 The smoke test builds **local test images**
 in a unique project with random loopback ports, a temporary self-signed
@@ -79,8 +83,9 @@ and link the transcripts. A successful local test does not replace that review.
 
 ## 2. Select a release on the Mac
 
-Wait for backend publishing (PR #22), this runtime change and both CI
-pushes on **the same main commit**. Check both successful Actions runs.
+Wait for teammate approval and integration of backend publishing (PR #22),
+the runtime (PR #23) and Phase 3. Select a main release containing all three.
+Check both successful Actions push runs on **the same main commit**.
 Copy the full 40-character SHA and the top-level `sha256:…` digest printed
 for each SHA-tagged Docker push. Do not use a layer digest, local image ID
 or a floating tag. Both images must be accessible on Docker Hub.
@@ -418,6 +423,185 @@ checks pending and use the local smoke test. Avoid live signup or edits
 unless separately authorized. Compare memory during sign-in and during a
 renewal dry run with the app running. Keep a record of the observed peaks.
 
+## 8. Enable automatic updates
+
+Keep the switch off until the current release contains the Phase 3 installer,
+both images are publicly pullable by digest, and steps 3–7 pass. For a site
+already on Phase 2, use a [manual update](#recovery-and-later-manual-releases)
+first. Preserve the existing IP, settings and certificate. No second bootstrap
+is needed.
+
+### Set up a deployment identity once
+
+On the Mac, generate a new key outside the checkout. Use an unused filename
+and stop if prompted to overwrite. This key has no passphrase so Actions
+can use it unattended. Keep the private part out of chat, terminal output
+and the repository. Transfer only the public line to the administrator
+session. Keep the existing administrator identity separate.
+
+```bash
+ssh-keygen -t ed25519 -N '' -f "$HOME/.ssh/p5tc_actions" -C p5tc-actions
+cat "$HOME/.ssh/p5tc_actions.pub"
+```
+
+On the Droplet, use the administrator account and the reviewed upload
+from step 2. Stop on any error or unexpected existing account, rule, file
+or listener. Check that `/opt/p5tc`, the current release and their parents
+are root-controlled. Review [receive.py](../deploy/receive.py) before
+installing it. It runs isolated Python with the current root-owned installer.
+Give the new account no Docker membership, writable home or other sudo rule.
+
+```bash
+(
+set -euo pipefail
+read -r -p 'Manually installed Phase 3 SHA: ' SHA
+[[ $SHA =~ ^[0-9a-f]{40}$ && $(sudo readlink -f /opt/p5tc/current) == "/opt/p5tc/releases/$SHA" ]]
+sudo namei -l /opt/p5tc/current/deploy/install_release.py
+sudo install -o root -g root -m 700 "$HOME/p5tc-$SHA/deploy/receive.py" /opt/p5tc/receive.py
+sudo useradd --system --no-create-home --home-dir /var/empty/p5tc --shell /bin/sh p5tc-deploy
+sudo install -d -o root -g root -m 755 /var/empty/p5tc
+read -r -p 'New Actions public key line: ' PUB
+[[ $PUB =~ ^ssh-ed25519[[:space:]][A-Za-z0-9+/=]+[[:space:]]p5tc-actions$ ]]
+printf 'restrict %s\n' "$PUB" | sudo tee /etc/ssh/p5tc-deploy.pub >/dev/null
+sudo chmod 644 /etc/ssh/p5tc-deploy.pub
+echo 'p5tc-deploy ALL=(root) NOPASSWD: /usr/bin/python3 -I -S /opt/p5tc/receive.py' |
+    sudo tee /etc/sudoers.d/.p5tc-check >/dev/null
+sudo chmod 440 /etc/sudoers.d/.p5tc-check
+sudo visudo -cf /etc/sudoers.d/.p5tc-check
+sudo mv /etc/sudoers.d/.p5tc-check /etc/sudoers.d/p5tc-deploy
+sudo visudo -c
+sudo -l -U p5tc-deploy
+id p5tc-deploy
+)
+```
+
+Keep TCP 22 restricted to the administrator. Use a separate IPv4 socket on
+2222 for the hosted runner. [Systemd socket activation](https://man7.org/linux/man-pages/man5/systemd.socket.5.html)
+starts [sshd in inetd mode](https://man.openbsd.org/sshd#i) only on demand.
+This leaves the existing SSH service alone. The [forced command](https://man.openbsd.org/sshd_config#ForceCommand)
+ignores client commands. The key can request production image changes, so
+protect it even though it cannot open a shell or upload files.
+
+```bash
+(
+set -euo pipefail
+[[ -z $(sudo ss -Hltn 'sport = :2222') ]]
+sudo tee /etc/ssh/p5tc-deploy.conf >/dev/null <<'EOF'
+HostKey /etc/ssh/ssh_host_ed25519_key
+AllowUsers p5tc-deploy
+AuthorizedKeysFile /etc/ssh/p5tc-deploy.pub
+UsePAM yes
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+PermitTTY no
+DisableForwarding yes
+PermitUserRC no
+MaxSessions 1
+LoginGraceTime 15
+ForceCommand /usr/bin/sudo -n /usr/bin/python3 -I -S /opt/p5tc/receive.py
+EOF
+sudo tee /etc/systemd/system/p5tc-deploy.socket >/dev/null <<'EOF'
+[Socket]
+ListenStream=0.0.0.0:2222
+Accept=yes
+MaxConnections=3
+MaxConnectionsPerSource=1
+[Install]
+WantedBy=sockets.target
+EOF
+sudo tee /etc/systemd/system/p5tc-deploy@.service >/dev/null <<'EOF'
+[Service]
+ExecStartPre=/usr/bin/install -d -m 0755 /run/sshd
+ExecStart=/usr/sbin/sshd -i -f /etc/ssh/p5tc-deploy.conf
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+EOF
+sudo /usr/sbin/sshd -t -f /etc/ssh/p5tc-deploy.conf
+sudo systemd-analyze verify /etc/systemd/system/p5tc-deploy{.socket,@.service}
+sudo systemctl daemon-reload
+sudo systemctl enable --now p5tc-deploy.socket
+sudo systemctl is-active p5tc-deploy.socket
+sudo ss -ltn 'sport = :2222'
+)
+```
+
+Check the service and the single sudo grant before allowing runner traffic
+to TCP 2222 in the DigitalOcean and host firewalls. Restrict the source
+to trusted runner egress where available. [Standard hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#ip-addresses)
+use changing addresses. Allowing all IPv4 sources on **2222 only** exposes
+that key-only listener to the internet. If this exposure is unacceptable,
+keep automation off until a trusted runner with fixed egress is available.
+Keep 8000 and 27017 closed.
+
+### Enter GitHub settings manually
+
+Protect `main` with teammate review. In repository Settings → Environments
+create `production`. Under [deployment branches and tags](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-branches-and-tags)
+select only the branch `main`, with no tags, wildcards or PR refs. If the
+repository cannot enforce this restriction, leave the key unset. Configure
+the following values in the team repository. Use Settings → Secrets and
+variables → Actions for repository values.
+
+| Scope | Name | Exact value or source |
+| --- | --- | --- |
+| Repository secrets | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` | Existing Docker Hub publisher login and token with read/write access to both image repositories. Keep them in the publishing workflows. |
+| Production environment secret | `DEPLOY_SSH_KEY` | Complete multiline private key from `~/.ssh/p5tc_actions`, including both boundary lines. Never use the admin key or a repository secret here. |
+| Repository variable | `DROPLET_IP` | Public IPv4 in the active release and certificate, without a port or scheme. |
+| Repository variable | `DEPLOY_HOST_KEY` | Exactly `ssh-ed25519 BASE64` from the Droplet console, with one space, no IP, comment or trailing newline. |
+| Repository variable | `DEPLOY_ENABLED` | Set to `true` last. Unset or `false` skips new deployments. |
+
+Obtain the host key independently through the **DigitalOcean console**.
+Compare its fingerprint with the trusted admin record. Never trust a network
+scan on first contact. For rotation, disable deployment, verify the new key
+out of band, then replace the variable.
+
+```bash
+sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+sudo awk '{print $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+GitHub provides the short-lived token with `actions: read` and
+`contents: read`. No PAT, DigitalOcean API token, registry login on the
+Droplet, Atlas password or Flask key is needed in the deployment workflow.
+
+### Observe a release and recover
+
+On the next approved main push, watch [Deploy to DigitalOcean](../.github/workflows/deploy.yml).
+One job at a time polls [both push runs](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow)
+up to 60 times at 15-second intervals. The [runner](../deploy/automate.py)
+requires one matching run per workflow and reads the successful attempt's
+[named publishing step log](https://docs.github.com/en/rest/actions/workflow-jobs#download-step-logs-for-a-workflow-run-job).
+It matches the SHA-tagged Docker push summary and compares both digests
+using [release.sh](../deploy/release.sh). Missing logs, changed output,
+incomplete checks, ambiguous runs or digest drift stop the release.
+PRs never enter this workflow.
+
+The forced command receives a checksum and the four public release fields.
+Under the same lock as renewal and manual releases, the receiver compares
+its own code and the installed runtime files with the checkout, then
+runs Phase 2 validation and pulls. Docker output stays off the SSH channel.
+Actions rechecks the main tip and both attempts before SSH and again before
+authorizing activation. A newer push after that final check queues behind
+the running job. The installer waits for health and verified HTTPS readiness
+before advancing `current`. Check the resulting SHA, resources, timer and
+public site with steps 6–7. Continue daily expiry and disk checks.
+
+If a gate fails, inspect both publishers and the current SHA. After fixing
+the cause, rerun the deployment job only for the current main push. A lock
+conflict can be retried after renewal finishes. A lost connection during
+activation leaves the result uncertain. Inspect the host before retrying.
+Set `DEPLOY_ENABLED=false`, clear pending jobs and let active operations finish before maintenance,
+manual rollback, or changing any file in the installer's release list.
+Install changed runtime files manually from a reviewed SHA and refresh
+`/opt/p5tc/receive.py` if it changed. Recheck steps 6–7 before re-enabling.
+To revoke access, close port 2222, disable the socket with
+`sudo systemctl disable --now p5tc-deploy.socket`, remove the deployment
+key from GitHub and revoke its public key on the server. Check existing
+sessions separately.
+
 ## Recovery and later manual releases
 
 On the Droplet use the `p5tc` function from step 4. Check the actual
@@ -478,13 +662,13 @@ cannot undo Atlas writes.
 ## Course review on 2026-12-16
 
 Check the [course requirements](../instructions-agentic.md) again before
-submission. This review covers the Phase 2 working tree.
+submission. This review covers the Phase 3 working tree.
 
 | Area | Evidence and remaining work |
 | --- | --- |
 | Subsystems | MongoDB, Flask in `backend/` and the Nginx client in `web/`. Each custom service has a Dockerfile. The web build also packages shared assets. |
 | Language | The course requires primarily Python. The application directories contain 472 Python lines and 2,361 JavaScript lines including the earlier lobby and character previews, excluding tests. The course gives no counting rule. Confirm the interpretation with the instructor. |
-| CI/CD | Separate backend and frontend workflows cover PRs and pushes to main. Backend publishing still depends on PR #22. Both images must publish for the release SHA. Automatic DigitalOcean deployment remains a Phase 3 requirement. |
+| CI/CD | Separate subsystem workflows cover PRs and pushes to main. The deployment gate uses both main publications. Integrate PRs #22 and #23 and Phase 3 with approval, complete step 8 and verify a live deployment separately. |
 | Tests | Unit coverage exceeded 80% in the backend and each frontend suite. Repeat on CI's Node 24 and run both Docker suites and the safeguards in step 1. Exercise real issuance, renewal, session behavior and memory separately. |
 | Security | Keep the production file root-only, restrict Docker access, validate IP certificates and monitor expiry. Review new code, dependencies, diffs and transcripts for sensitive content. Preserve instructor automations. |
 | Documentation | README includes subsystem badges, image and teammate links, local setup and a pending link to the team-written report. Confirm teammate details, test setup from a clean clone and supply the instructors with required configuration guidance privately. |

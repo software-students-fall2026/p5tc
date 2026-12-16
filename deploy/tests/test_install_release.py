@@ -180,6 +180,20 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(sum("pull" in args for args in self.calls), 1)
                 self.assertEqual(self.active.resolve(), self.previous)
 
+    def test_superseded_during_preflight(self):
+        """Withhold activation after slow pulls without touching the live stack."""
+
+        def superseded():
+            self.assertTrue(any("pull" in call for call in self.calls))
+            raise ValueError("Newer main commit")
+
+        with self.assertRaisesRegex(ValueError, "Newer main"):
+            installer.install_release(
+                self.root, NEW, self.source, before_activate=superseded
+            )
+        self.assertEqual(self.startups(), [])
+        self.assertEqual(self.active.resolve(), self.previous)
+
     def test_first_start_failure_cleans_up(self):
         """No previous release exists to restore on the first deployment."""
         self.active.unlink()

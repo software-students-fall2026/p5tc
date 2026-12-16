@@ -764,3 +764,36 @@ Abort credential entry if hidden input cannot be guaranteed. Verify a
 manual renewal dry run and the actual service before enabling its timer,
 so a schedule cannot mask a failed first renewal check.
 
+## 2026-12-16 — Automatic DigitalOcean updates (TonyyZhou and Codex)
+
+Tony approved a separate deployment workflow and keeping both subsystem
+pipelines intact. Use one push to main as the candidate. Two completion
+events could race or combine different commits. Wait for both matching
+runs and check each successful publishing step's SHA digest against Docker
+Hub using the existing release helper. A registry lookup alone cannot tell
+us what CI pushed. Recheck main and both attempts before SSH and after
+the potentially slow pulls, under the installer lock.
+
+Keep first issuance and runtime changes under human review. A forced SSH
+command accepts public release metadata and compares the runtime files
+with the reviewed copy on the host. Uploading executable installers or
+arbitrary Compose files would give the deployment key control of the host.
+Reuse the serial installer, HTTPS probe and recovery on the 512 MB Droplet.
+Keep Atlas and Flask settings on the server. Tony verified the Phase 2
+MongoDB stages, configuration and HTTPS smoke test on his Mac, including
+certificate rotation using disposable volumes. Live deployment is pending.
+
+## 2026-12-16 — Deployment key and release checks (Codex, supervised by TonyyZhou)
+
+Keep administrator SSH restricted to Tony's address. Hosted runners can
+change addresses, so use a separate key-only listener on TCP 2222 with a
+forced command and one exact sudo grant. Socket activation saves the cost
+of a second idle daemon. Tony controls the firewall and must decide which
+runner sources to permit before enabling the workflow.
+
+An offline test substituted another commit in the saved release between
+steps. The runner now checks the SHA and IP before SSH. Another simulation
+let engine output imitate the signal to authorize activation. Isolate the
+receiver's input and reply from child processes so only the installer can
+request that final check. Keep the existing manual recovery path.
+

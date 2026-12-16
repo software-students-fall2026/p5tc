@@ -106,13 +106,14 @@
 
 ### Tony · [Certificate rotation, PR #23](https://github.com/software-students-fall2026/p5tc/pull/23)
 
-> After reproducing the certificate failure on my Mac, I limited the fix to the local smoke test.
+> Codex initially thought Docker Desktop was taking too long to synchronize the files and added retries for up to ten seconds. However, when I ran the test again on my Mac, it still failed.
 >
-> I compared two Mac bind-mount layouts with Docker-managed volumes. All three loaded the first certificate. Only the Docker volumes passed rotation in that diagnostic.
+> I then compared two Mac bind-mount layouts with Docker-managed volumes. All three loaded the first certificate, but only the Docker-managed volumes passed certificate rotation.
 >
-> The smoke test now rotates relative symlinks inside two disposable Docker volumes. Nginx mounts them read-only. Production certificate mounts are unchanged.
+> Based on these results, I limited the fix to the local smoke test. The smoke test now rotates relative symlinks inside two disposable Docker volumes. Nginx mounts them read-only. Production certificate mounts are unchanged.
 
 [Local diagnostic and verification](https://github.com/software-students-fall2026/p5tc/pull/23) · [Diff](https://github.com/software-students-fall2026/p5tc/pull/23/files)
+
 
 ## 8. Evaluation
 
@@ -156,4 +157,4 @@ I learned that I need to make my own decisions about what to build and whether i
 
 ### Tony ([TonyyZhou](https://github.com/software-students-fall2026/p5tc/pull/23))
 
-<!-- Tony writes here. -->
+ I was mainly responsible for the production database, Docker Hub publishing, and deployment to DigitalOcean. Honestly, I underestimated how much work deployment would take. Codex was helpful with writing configuration files and scripts, but I ended up spending a lot of time testing them and going back and forth with the agent whenever something went wrong. The most frustrating part was waiting for a full Docker test to finish and seeing the same error again. I learned that sometimes it makes more sense to test a small part of the problem separately before asking the agent to make another change. I would also start working on deployment earlier next time, especially since some parts depended on other teammates finishing and reviewing their work.

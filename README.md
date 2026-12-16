@@ -1,5 +1,6 @@
 # Magical Creature Field Archives
 
+[![Backend CI](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml)
 [![Frontend CI/CD](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml)
 
 Explore a watercolor study, browse numbered creature specimens and record
@@ -106,6 +107,15 @@ The isolated MongoDB integration tests below still use a local container.
   Clearing the text preserves the connection. Removing one direction leaves
   the opposite direction intact. Changes apply when you save the entry.
 
+## Backend CI and Docker Hub publishing
+
+On pull requests targeting `main` and pushes to `main`, Backend CI runs the
+Python 3.12 unit tests, requires at least 80% backend coverage and builds
+`backend:ci`. Only successful pushes to `main` publish that same image to
+[tonyyzzz/p5tc-backend on Docker Hub](https://hub.docker.com/r/tonyyzzz/p5tc-backend).
+The workflow pushes the full commit SHA tag first, then `latest`. Use the
+full SHA to select the backend and frontend images for the same commit.
+
 ## Frontend CI/CD
 
 Pull requests targeting `main` and pushes to `main` must reach 80% line
@@ -114,8 +124,12 @@ and audio check. Only pushes to `main` that pass all checks publish to
 [tonyyzzz/p5tc-web on Docker Hub](https://hub.docker.com/r/tonyyzzz/p5tc-web)
 with the commit SHA and `latest` tags.
 
-A maintainer must add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as
-GitHub Actions secrets. Publishing fails before login if either is missing.
+## Docker Hub credentials for both workflows
+
+A maintainer sets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as repository
+secrets in GitHub Actions. The token needs write access to both image
+repositories. Publishing fails before login if either secret is missing.
+Pull request checks and local development require neither secret.
 
 ## Development checks
 

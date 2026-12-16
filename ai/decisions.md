@@ -653,3 +653,18 @@ secret is missing. Tag the verified image with the commit SHA and `latest`
 so teammates can pull a specific build or the latest one. Tony owns the
 backend and deployment.
 
+## 2026-12-16 — Backend Docker Hub publishing (TonyyZhou)
+
+Tony approved extending Jessie's backend workflow after its tests, 80%
+coverage check and Docker build. A separate publishing workflow would
+have to transfer the image or rebuild it. Reusing `backend:ci` in the same
+job keeps one build and publishes exactly the image that job produced.
+Pull requests run the checks. Only successful pushes to `main` publish.
+
+Tony verified that both frontend tags had the same digest after he
+configured the missing repository secrets and reran Frontend CI/CD #4.
+The backend uses the same secrets and tags for `tonyyzzz/p5tc-backend`.
+Publishing the full commit SHA before `latest` lets the team match both
+images to a commit even after `latest` moves. The publishing step checks
+both secrets before login, passes the token through standard input and
+removes its temporary Docker configuration on exit.

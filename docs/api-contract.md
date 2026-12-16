@@ -37,12 +37,19 @@ token can produce `403` even when the session has expired.
 
 ## 4. Endpoint summary
 
-Only `GET /api/health` is public under `/api`. Successful API responses
-contain JSON except for the empty session check.
+The two probes below are public. Liveness checks the HTTP process only.
+Readiness reads the archive counter ID using the existing database client
+with a two-second driver timeout. An absent counter or failed read returns
+`503` with `{"status": "unavailable"}`. The container uses `HEAD /api/ready`
+for the same database check and status without a response body. The probe
+never writes and responses are not cached. Production Nginx rate-limits repeated readiness requests
+from one IP (`429`). Successful API responses contain JSON except for the
+empty session check.
 
 | Method | Path | Success | Response |
 | --- | --- | --- | --- |
 | GET | `/api/health` | 200 | `{"status": "ok"}` |
+| GET | `/api/ready` | 200 | `{"status": "ready"}` |
 | GET | `/api/session` | 204 | Empty body |
 | GET | `/api/archive` | 200 | Archive snapshot |
 | GET | `/api/creatures` | 200 | Array of creatures, optionally filtered by `q` |

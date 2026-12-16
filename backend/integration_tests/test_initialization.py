@@ -18,10 +18,17 @@ class MongoInitializationTests(MongoTestCase):
         if db.list_collection_names():
             raise RuntimeError("Refusing to initialize a nonempty database")
 
-        create_app(db=db)
+        cls.app = create_app(db=db)
         cls.creatures = list(db.creatures.find().sort("archive_number", 1))
         cls.counters = list(db.counters.find())
         create_app(db=db)
+
+    def test_ready_on_initialized_database(self):
+        """Exercise the readiness read with the isolated PyMongo client."""
+        response = self.app.test_client().get("/api/ready")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"status": "ready"})
+        self.assertEqual(list(self.db.counters.find()), self.counters)
 
     def test_seed_creatures(self):
         """Compare stored fields and numbering with the original fixture."""

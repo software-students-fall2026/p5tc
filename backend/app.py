@@ -15,7 +15,7 @@ from flask_login import (
     login_user,
     logout_user,
 )
-from pymongo import MongoClient, ReturnDocument
+from pymongo import MongoClient, ReturnDocument, timeout
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -292,6 +292,20 @@ def _register_archive(app, db):
     @app.get("/api/health")
     def health():
         return jsonify(status="ok")
+
+    @app.get("/api/ready")
+    def ready():
+        """Check read access with the existing client and a short deadline."""
+        try:
+            with _database_operation(), timeout(2):
+                available = (
+                    db.counters.find_one({"_id": "slot"}, {"_id": 1}) is not None
+                )
+        except DatabaseUnavailable:
+            available = False
+        response = jsonify(status="ready" if available else "unavailable")
+        response.cache_control.no_store = True
+        return response, 200 if available else 503
 
     @app.get("/api/session")
     @login_required

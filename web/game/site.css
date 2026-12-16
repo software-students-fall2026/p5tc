@@ -85,7 +85,8 @@ h1, h2 { font-weight: 400 }
     font-family: Mali, "Chalkboard SE", "Comic Sans MS", sans-serif;
     font-weight: 600;
 }
-.station > span, #logout span {
+.station > label { margin: 0; font: inherit; color: inherit }
+.station > span, .station > label, #logout span {
     text-align: center;
     line-height: 1;
     text-box: trim-both cap alphabetic;
@@ -102,6 +103,15 @@ h1, h2 { font-weight: 400 }
     font-size: max(13px, 1.71cqw);
     background: url("/art/ui/plaque_ui_panel_v001.png") center / 100% 100%;
     filter: drop-shadow(0 3px 4px #36200c48);
+}
+#lobby:has(#composeFilm:not([hidden])) .station { visibility: hidden }
+.station-archive:has(button:not([hidden])) label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    touch-action: manipulation;
 }
 .station-archive { left: 17.71%; top: 38.43% }
 .station-compose { left: 81.51%; top: 42.13% }

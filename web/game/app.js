@@ -1,3 +1,4 @@
+import { playArchive } from "./archive.js";
 import { createDraft, HEIGHT, Navigation, nearby, owns, WIDTH } from "./model.js";
 import { renderPage } from "./views.js";
 import { playCompose } from "./compose.js";
@@ -97,6 +98,12 @@ async function interact(requestedStation) {
         await load();
         if (intent !== generation) return;
         tell();
+        if (station === "archive") {
+            animation = new AbortController();
+            for (const prompt of prompts) prompt.hidden = true;
+            await playArchive(document.querySelector("#composeFilm"), walk.player, animation.signal);
+            if (intent !== generation) return;
+        }
         if (station === "archive") open("archive");
         else {
             animation = new AbortController();

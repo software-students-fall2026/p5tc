@@ -146,7 +146,9 @@
 
 ### Shiqi ([ShiqiWang1115](https://github.com/software-students-fall2026/p5tc/pull/12))
 
-<!-- Shiqi writes here. -->
+I start by deciding what I want and telling the AI what matters most. The more specific I am, the closer the result usually gets to what I had in mind. For the lobby, I watched each preview and pointed out the movements that still looked off.
+
+I learned that I need to make my own decisions about what to build and whether it works. If I lose sight of my goal, it is easy to follow the AI's suggestions and end up further from what I wanted.
 
 ### Jacky ([Abyssjac](https://github.com/software-students-fall2026/p5tc/pull/6))
 

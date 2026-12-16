@@ -391,6 +391,13 @@ can review the Creature model before finalizing the endpoints.
 We reused the Flask test helpers so we could check HTTP 422 and unchanged
 records and counters together. Testing the validator alone would miss writes.
 
+### 2026-12-15 — Align the API contract with the backend (jessiezhang218 and Codex)
+
+The original contract described a proposed Creature model that the backend
+rejects. We considered keeping it as a future design, but that would leave
+readers unsure which fields to send. We documented the current routes and
+separated request and response examples so clients can submit valid edits.
+
 ### 2026-12-14 — Creature model
 
 I made name, appearance, and habitat required.

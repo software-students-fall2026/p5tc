@@ -123,13 +123,30 @@ source control, Docker images, prompts and logs.
 The backend unit tests use dummy settings and simulate the Atlas client.
 The isolated MongoDB integration tests below still use a local container.
 
+## Lobby controls and sound
+
+Sign in to [Field Archives](http://localhost:8000/) to enter the watercolor lobby.
+
+- Hold **WASD** or the arrow keys to walk. Combine directions to move
+  diagonally. Release the keys to finish the step and stop.
+- Drag the joystick with a mouse or finger. Drag farther to walk faster.
+  The joystick fades as you approach it. On small screens it sits below
+  or beside the lobby.
+- Walk left to the **Archive** cabinet or right to the **Compose** desk.
+  When the **E** prompt appears, press **E** or select it with a click or tap.
+
+At the cabinet, the naturalist turns two pages. At the desk, the naturalist
+pulls out a chair, sits down and writes with a quill. Press **Esc** during
+either animation to return to the lobby.
+
+**Sound** starts after a key press, click or tap. Footsteps, page turns
+and quill strokes follow the animations. The speaker in the upper left
+mutes or restores all lobby sounds, including room ambience. The browser
+remembers your choice when local storage is available. Sound stops when
+you leave the lobby or hide the tab.
+
 ## Explore
 
-- Walk with WASD or the arrow keys, or drag the joystick with a mouse or
-  finger. Drag farther to speed up. The joystick fades as you approach it.
-- Walk up to the Archive cabinet on the left or the Compose desk on the
-  right. Press E, click the prompt or tap it. If you're on the front edge
-  of the floor, walk toward the furniture until the prompt appears.
 - Scroll the Archive and click a numbered specimen. The left panel opens its
   relationships and the right panel opens the full entry. Click a creature
   card in the relationship graph to explore its profile.
@@ -154,9 +171,14 @@ full SHA to select the backend and frontend images for the same commit.
 
 ## Frontend CI/CD
 
-Pull requests targeting `main` and pushes to `main` must reach 80% line
-coverage in each Node.js 24 suite and pass the frontend Docker build
-and audio check. Only pushes to `main` that pass all checks publish to
+The [frontend workflow](.github/workflows/frontend.yml) runs on pull
+requests targeting `main` and pushes to `main`. The game and character
+tests run separately from the lobby tests. Each Node.js 24 suite must
+reach 80% line coverage. After building the Docker image, the workflow
+compares SHA-256 checksums to verify that the packaged WAV files match
+the originals.
+
+Only pushes to `main` that pass all checks publish to
 [tonyyzzz/p5tc-web on Docker Hub](https://hub.docker.com/r/tonyyzzz/p5tc-web)
 with the commit SHA and `latest` tags.
 
@@ -171,13 +193,10 @@ Pull request checks and local development require neither secret.
 
 ```sh
 node --test --experimental-test-coverage --test-coverage-include='web/game/*.js' --test-coverage-include='Assets/character/*.js' --test-coverage-lines=80 web/game/tests/*.test.js Assets/character/tests/*.test.mjs
+node --test --experimental-test-coverage --test-coverage-include='web/lobby/*.js' --test-coverage-lines=80 web/lobby/tests/*.test.mjs
 python -m pip install -r backend/requirements.txt
 python -m unittest discover -s backend/tests -v
 ```
-
-The [walk study](Assets/character/walk_preview.html) and the game share
-`Assets/character/walking.js` and `walking.css`. Docker serves both under
-`/game/`. The frame inspector is only part of the walk study.
 
 The browser smoke test uses Playwright as a development tool and mocks HTTP.
 With Playwright installed, run `node web/game/tests/browser.cjs`. Set
@@ -226,7 +245,17 @@ project and checks the volume's ownership before requesting removal. A
 forced kill or Docker outage can leave test resources behind. Use the
 printed project name to identify them.
 
+## Frontend previews
+
 ### Character B artwork
+
+Open the [walk study](Assets/character/walk_preview.html) from your local
+checkout. Choose **Inspect frames** and use the left and right arrow keys
+to step through a walk cycle. The [pose review](Assets/character/pose_review.html)
+shows individual poses and turns.
+
+The game and walk study share `Assets/character/walking.js` and `walking.css`.
+Docker serves these files under `/game/`. Only the study has a frame inspector.
 
 The lobby uses the [Waterpaint profile](.agents/skills/art-style-library/references/styles/waterpaint.md)
 from [Art Style Library](.agents/skills/art-style-library/SKILL.md). The checkout
@@ -234,39 +263,3 @@ includes the Waterpaint references supplied with the brief. The
 [pose studies](Assets/character/pose_prompts.md) and
 [walking cycles](Assets/character/walk_prompts.md) record the prompts and
 source sheets used for B.
-
-## Earlier static preview — The Fern Postern
-
-The lobby is a watercolor study where a young wizard researches magical creatures.
-The Compose desk sits on the left and the Archive cabinet on the right.
-The wizard starts at the terrarium. Hold WASD or the arrow keys to walk.
-Combine two directions to walk diagonally. Release the keys to finish a
-step, or switch away from the window to stop immediately. Returning to
-the lobby requires a fresh key press to move again.
-
-### Preview locally
-
-From the repository root, start a local server with Python 3.
-
-```sh
-python3 -m http.server 8081 --bind 127.0.0.1 --directory web/lobby
-```
-
-Open [the lobby](http://127.0.0.1:8081/) in a wide browser window.
-Open [the lobby](http://127.0.0.1:8000/) in a wide browser window.
-Walk across the room and up the aisles on either side of the terrarium.
-Resize the window to check that the wizard stays on the same floor tile.
-The [pose sheet](http://127.0.0.1:8000/tests/poses.html)
-shows all five still poses side by side for checking the coat hems, shoes,
-and contact shadows.
-
-Press `Ctrl+C` in the terminal to stop the server.
-
-### Test the lobby
-
-From the repository root, run the movement and drawing tests with Node.js 24.
-They use the built-in test runner and need no package installation.
-
-```sh
-node --test --experimental-test-coverage --test-coverage-include='web/lobby/*.js' --test-coverage-lines=80 web/lobby/tests/*.test.mjs
-```

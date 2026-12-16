@@ -201,6 +201,22 @@ Restarting the whole batch would reload valid sheets. Reporting each failure
 separately would overwrite earlier filenames in the shared status area, so
 show one message with all exhausted filenames once every sheet has settled.
 
+### 2026-12-16 — Frontend README and previews (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 asked Codex to keep the existing Archive and Compose
+instructions and focus new text on the lobby, previews and frontend CI/CD.
+A shared walkthrough would confuse players because the desk and cabinet
+switch sides in the demo. Both demo links now use port 8081, leaving
+port 8000 for the full game.
+
+### 2026-12-16 — One playable lobby (ShiqiWang1115 and Codex)
+
+ShiqiWang1115 chose the watercolor game as the only playable lobby.
+Deleting the old lobby and pose sheet would break bookmarks, so Codex
+redirected both pages to the home page used by `Play.cmd`. Flask sends
+guests to sign-in and signed-in players to the game. The movement and
+drawing tests still run alongside new checks for both redirects.
+
 ## Agent safeguards — ShiqiWang1115
 
 ### 2026-12-11 — Why I chose Codex (ShiqiWang1115)

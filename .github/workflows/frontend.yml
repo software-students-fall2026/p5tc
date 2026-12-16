@@ -1,0 +1,61 @@
+name: Frontend CI/CD
+
+"on":
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Require 80% game and character line coverage
+        run: |
+          node --test --experimental-test-coverage --test-coverage-lines=80 \
+            --test-coverage-include='web/game/*.js' \
+            --test-coverage-include='Assets/character/*.js' \
+            web/game/tests/*.test.js Assets/character/tests/*.test.mjs
+
+      - name: Require 80% lobby line coverage
+        run: |
+          node --test --experimental-test-coverage --test-coverage-lines=80 \
+            --test-coverage-include='web/lobby/*.js' web/lobby/tests/*.test.mjs
+
+      - name: Build frontend image
+        run: docker build -f web/Dockerfile -t frontend:ci .
+
+      - name: Verify packaged audio
+        run: |
+          docker run --rm --network none --entrypoint sh frontend:ci \
+            -c 'cd /usr/share/nginx/html && sha256sum game/audio/*.wav' > "$RUNNER_TEMP/audio.sha256"
+          cd web
+          sha256sum game/audio/*.wav | diff - "$RUNNER_TEMP/audio.sha256"
+
+      - name: Publish verified image to Docker Hub
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: tonyyzzz/p5tc-web
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -z "$DOCKERHUB_USERNAME" || -z "$DOCKERHUB_TOKEN" ]]; then
+            echo "::error::Publishing requires both DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in GitHub Actions secrets."
+            exit 1
+          fi
+          docker tag frontend:ci "$IMAGE:$GITHUB_SHA"
+          docker tag frontend:ci "$IMAGE:latest"
+          printf '%s\n' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"

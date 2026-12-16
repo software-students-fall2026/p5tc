@@ -1,5 +1,7 @@
 # Magical Creature Field Archives
 
+[![Frontend CI/CD](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml)
+
 Explore a watercolor study, browse numbered creature specimens and record
 how animals interact. The game uses HTML, CSS and browser JavaScript.
 Flask handles accounts, permissions and archive data.
@@ -69,6 +71,17 @@ Sign in again after restarting the backend.
   connection from your own specimen and give it an optional description.
   Clearing the text preserves the connection. Removing one direction leaves
   the opposite direction intact. Changes apply when you save the entry.
+
+## Frontend CI/CD
+
+Pull requests targeting `main` and pushes to `main` must reach 80% line
+coverage in each Node.js 24 suite and pass the frontend Docker build
+and audio check. Only pushes to `main` that pass all checks publish to
+[tonyyzzz/p5tc-web on Docker Hub](https://hub.docker.com/r/tonyyzzz/p5tc-web)
+with the commit SHA and `latest` tags.
+
+A maintainer must add `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as
+GitHub Actions secrets. Publishing fails before login if either is missing.
 
 ## Development checks
 

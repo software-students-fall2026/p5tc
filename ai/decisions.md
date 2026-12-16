@@ -459,3 +459,8 @@ quill into layers so they can overlap the character correctly. A fixed
 starting point would make the character jump, so the approach starts
 at the player's feet and varies in duration. Escape restores the walker.
 If artwork cannot load, open the existing editor directly.
+
+2026-12-15 — ShiqiWang1115, Archive interaction. Share the Compose canvas,
+standing poses and cancellation flow from origin/sit (015c9f3). Store the
+two page turns as transparent frames instead of a full lobby movie so the
+explorer can approach from the player's actual position at the same scale.

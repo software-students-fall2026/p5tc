@@ -8,6 +8,7 @@ const root = join(__dirname, "..", "..", "..");
 const base = "https://field-archives.test";
 const files = new Map([
     ["/game/", ["web/game/index.html", "text/html"]],
+    ["/game/archive.js", ["web/game/archive.js", "application/javascript"]],
     ["/game/site.css", ["web/game/site.css", "text/css"]],
     ["/game/fonts/Mali-SemiBold.ttf", ["web/game/fonts/Mali-SemiBold.ttf", "font/ttf"]],
     ["/game/walking.css", ["Assets/character/walking.css", "text/css"]],
@@ -130,6 +131,11 @@ async function run() {
         assert.equal(await logout.isVisible(), false);
         await page.getByRole("button", { name: "Open Archive" }).click();
         releaseArchive();
+        await page.locator("#composeFilm").waitFor();
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Open Archive" }).waitFor();
+        await page.locator(".station-archive label").tap();
+        await page.locator("#composeFilm").waitFor();
         await page.getByRole("heading", { name: "Field Archives" }).waitFor();
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Open Archive" }).waitFor();
@@ -154,7 +160,7 @@ async function run() {
             for (const selector of [".station-archive", ".station-compose", "#logout"]) {
                 const parent = page.locator(selector);
                 const frame = await parent.boundingBox();
-                const label = await parent.locator("span").boundingBox();
+                const label = await parent.locator(":scope > :is(label, span)").boundingBox();
                 for (const [axis, size] of [["x", "width"], ["y", "height"]]) {
                     const offset = label[axis] - frame[axis] + (label[size] - frame[size]) / 2;
                     assert.ok(Math.abs(offset) < 1, selector + " centered on " + axis);

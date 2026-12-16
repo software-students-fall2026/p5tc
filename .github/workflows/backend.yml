@@ -36,3 +36,28 @@ jobs:
 
       - name: Build the backend Docker image
         run: docker build -f backend/Dockerfile -t backend:ci .
+
+      - name: Publish backend image to Docker Hub
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          IMAGE: tonyyzzz/p5tc-backend
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -eo pipefail
+          if [[ -z "${DOCKERHUB_USERNAME//[[:space:]]/}" ||
+                -z "${DOCKERHUB_TOKEN//[[:space:]]/}" ]]; then
+            echo "::error::Publishing requires both DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in GitHub Actions secrets."
+            exit 1
+          fi
+
+          DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/docker.XXXXXXXX")"
+          export DOCKER_CONFIG
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          printf '%s\n' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          unset DOCKERHUB_TOKEN DOCKERHUB_USERNAME
+          docker tag backend:ci "$IMAGE:$GITHUB_SHA"
+          docker tag backend:ci "$IMAGE:latest"
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:latest"

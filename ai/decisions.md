@@ -544,3 +544,16 @@ To stay in control of the implementation, Tony reviewed proposed changes
 and asked to see failing tests for invalid `ARCHIVE_STORE` values before
 approving the fix. He ran the final safeguards, backend tests and MongoDB
 integration tests himself on his Mac.
+
+## 2026-12-16 — Frontend CI and Docker Hub publishing (ShiqiWang1115)
+
+Run the Node 24 game and character tests separately from the lobby tests
+so combined coverage cannot hide a suite below 80% line coverage. Build
+on every PR to main and every push to main, including shared asset changes.
+Compare packaged WAV checksums with the source files before publishing.
+Publish only after all checks pass on a push to main. Fix the destination
+at `tonyyzzz/p5tc-web` so the team can review it in Git without configuring
+a separate repository variable. Fail before login if either Docker Hub
+secret is missing. Tag the verified image with the commit SHA and `latest`
+so teammates can pull a specific build or the latest one. Tony owns the
+backend and deployment.

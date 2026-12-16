@@ -5,6 +5,8 @@
 !web/game/
 !web/game/index.html
 !web/game/site.css
+!web/game/audio/
+!web/game/audio/*.wav
 !web/game/fonts/
 !web/game/fonts/Mali-SemiBold.ttf
 !web/game/fonts/OFL.txt

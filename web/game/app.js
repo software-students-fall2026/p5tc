@@ -1,5 +1,6 @@
 import { createDraft, HEIGHT, Navigation, nearby, owns, WIDTH } from "./model.js";
 import { renderPage } from "./views.js";
+import { playCompose } from "./compose.js";
 
 const stage = document.querySelector("#stage");
 const lobby = document.querySelector("#lobby");
@@ -13,6 +14,7 @@ const state = { items: [], actor: "", draft: null, nav };
 let csrf = "";
 let pending;
 let entering = false;
+let animation;
 let saving = false;
 let generation = 0;
 
@@ -90,17 +92,26 @@ async function interact(requestedStation) {
     entering = true;
     walk.setActive(false);
     const intent = ++generation;
-    tell("Opening the archive…");
+    tell(station === "archive" ? "Opening the archive…" : "");
     try {
         await load();
         if (intent !== generation) return;
         tell();
         if (station === "archive") open("archive");
-        else beginEdit();
+        else {
+            animation = new AbortController();
+            for (const prompt of prompts) prompt.hidden = true;
+            const played = await playCompose(stage, document.querySelector("#composeFilm"),
+                walk.player, animation.signal);
+            if (intent !== generation) return;
+            beginEdit();
+            if (played) stage.animate([{ opacity: 0 }, { opacity: 1 }], 260);
+        }
     } catch (error) {
         if (generation === intent) tell(error.message);
     } finally {
         if (intent === generation) {
+            animation = null;
             entering = false;
             if (nav.page.name === "lobby") walk.setActive(true);
         }
@@ -109,6 +120,8 @@ async function interact(requestedStation) {
 
 function back() {
     if (nav.page.name === "lobby") {
+        animation?.abort();
+        animation = null;
         generation++;
         entering = false;
     }

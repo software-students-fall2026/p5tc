@@ -451,3 +451,11 @@ Fading the joystick alone still obscured the explorer near Compose.
 2026-12-15 — ShiqiWang1115, compact landscape layout. Size Log out from
 both the visible label and its sizing reference. Move it into the upper
 margin on short screens instead of shrinking the text or joystick.
+
+2026-12-15 — ShiqiWang1115 approved the rear-facing Compose preview in
+Jacky's watercolor hall. Keep the original hall and walker in place and
+draw the sequence on a temporary canvas. Separate the chair, desk and
+quill into layers so they can overlap the character correctly. A fixed
+starting point would make the character jump, so the approach starts
+at the player's feet and varies in duration. Escape restores the walker.
+If artwork cannot load, open the existing editor directly.

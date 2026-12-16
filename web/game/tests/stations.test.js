@@ -58,8 +58,34 @@ test("native station buttons and E use the same nearby station and open it only 
             frames.push(sheet.clip);
         },
     });
+    const film = nodes.get("#composeFilm");
+    const draws = [];
+    let fades = 0, failDecode = false;
+    film.hidden = true;
+    nodes.get("#stage").animate = () => { fades++; };
+    film.getContext = () => ({
+        save() {}, restore() {}, translate() {}, rotate() {}, scale() {},
+        clearRect() {}, fillRect() {}, beginPath() {}, rect() {}, clip() {},
+        moveTo() {}, lineTo() {}, stroke() {},
+        createRadialGradient: () => ({ addColorStop() {} }),
+        drawImage(image, x, y, width, height, ...destination) {
+            draws.push({ path: image.src, x, y, width, height, destination, image });
+        },
+    });
     class Image {
+        async decode() {
+            if (failDecode) throw Error("Missing sheet");
+        }
+        get src() { return this.path; }
         set src(path) {
+            this.path = path;
+            if (!this.onload) {
+                const data = readFileSync(new URL(path.replace(/^\/art\/(character|lobby)\//,
+                    "../../../Assets/$1/final/"), import.meta.url));
+                this.naturalWidth = data.readUInt32BE(16);
+                this.naturalHeight = data.readUInt32BE(20);
+                return;
+            }
             assert.match(path, /^\/art\/character\/naturalist_(walk_[a-z]+|turn)_sprite_v\d{3}\.png$/);
             this.clip = path.split("naturalist_")[1].split("_sprite")[0];
             sheets.add(this.clip);
@@ -77,6 +103,16 @@ test("native station buttons and E use the same nearby station and open it only 
         requestAnimationFrame(callback) { assert(!tick); tick = callback; return 1; },
         cancelAnimationFrame() { tick = null; },
     });
+    const heard = [];
+    view.fetch = async url => ({ ok: true, arrayBuffer: async () => url });
+    view.AudioContext = class {
+        state = "running";
+        decodeAudioData(path) { return path; }
+        createGain() { return { gain: { setTargetAtTime() {} }, connect() {} }; }
+        createBufferSource() {
+            return { connect() {}, stop() {}, start() { heard.push(this.buffer); } };
+        }
+    };
     const items = [
         { id: "fox", name: "Fox", archive_number: 1, portrait: "lantern_fox_portrait_v001.png",
             tags: [], outgoing: [{ source: "fox", target: "moth", description: "Follows" }] },
@@ -189,11 +225,26 @@ test("native station buttons and E use the same nearby station and open it only 
     key("e");
     await settle();
     assert.equal(reads, 2);
-    assert.equal(scene.children[0].class, "page archive");
+    assert(!film.hidden && archive.hidden);
+    run(52);
+    assert.equal(scene.children.length, 0);
     key("Escape");
-    assert.equal(lobby.hidden, false);
+    await settle();
+    assert(film.hidden && !archive.hidden && !tick);
     key("e");
     await settle();
+    key("e");
+    run(83);
+    assert.equal(scene.children.length, 0);
+    run(1);
+    await settle();
+    assert(film.hidden && !tick);
+    assert.deepEqual(heard.filter(path => path.includes("page")),
+        ["./audio/page0.wav", "./audio/page0.wav", "./audio/page1.wav"]);
+    const pages = draws.filter(d => d.path.includes("archive_pages"));
+    assert.equal(pages.at(-1).y, 800);
+    assert(pages.some(d => d.y === 0));
+    draws.length = 0;
     assert.equal(scene.children[0].class, "page archive");
     click("001 Fox");
     assert.equal(scene.children[0].class, "page overview");
@@ -220,6 +271,34 @@ test("native station buttons and E use the same nearby station and open it only 
     assert.equal(knob.style.transform, "");
     assert(!tick);
     await settle();
+    assert.equal(film.hidden, false);
+    run(30);
+    key("Escape");
+    await settle();
+    assert(film.hidden && !compose.hidden && !tick);
+    assert.equal(nodes.get("#stage").style.opacity, "");
+    assert.equal(scene.children.length, 0);
+    key("e");
+    await settle();
+    assert(!film.hidden && compose.hidden);
+    key("e");
+    key("a");
+    run(80);
+    assert.equal(scene.children.length, 0);
+    run(80);
+    await settle();
+    assert(film.hidden && !tick);
+    assert.equal(fades, 1);
+    assert.equal(heard.filter(path => path.includes("quill")).length, 1);
+    for (const { image, x, y, width, height, destination } of draws) {
+        assert(x >= 0 && x + width <= image.naturalWidth);
+        assert(y >= 0 && y + height <= image.naturalHeight);
+        assert(destination.every(Number.isFinite));
+    }
+    const poses = draws.filter(d => d.path.includes("compose_sprite"));
+    assert.deepEqual([...new Set(poses.map(d => d.x / 384 + 4 * d.y / 512))],
+        [0, 1, 2, 3, 4, 7, 5, 6]);
+    assert(draws.some(d => d.path.includes("compose_props") && d.x === 384));
     assert.equal(scene.children[0].class, "page compose");
     const position = [player.style.left, player.style.top];
     key("a");
@@ -233,7 +312,7 @@ test("native station buttons and E use the same nearby station and open it only 
     assert.equal(scene.children[0].class, "page note");
     key("e");
     await settle();
-    assert.equal(reads, 4);
+    assert.equal(reads, 5);
     key("Escape");
     assert.equal(scene.children[0].class, "page compose");
     for (const [name, value] of Object.entries({
@@ -264,6 +343,12 @@ test("native station buttons and E use the same nearby station and open it only 
     key("e");
     await settle();
     assert.equal(nodes.get("#status").textContent, "Offline");
+    failDecode = true;
+    key("e");
+    await settle();
+    assert.equal(scene.children[0].class, "page compose");
+    assert(film.hidden && !tick);
+    key("Escape");
     key("ArrowLeft");
     run(80);
     assert(parseFloat(player.style.left) < parseFloat(position[0]));

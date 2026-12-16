@@ -1,5 +1,8 @@
+import { footfalls, lobbySound } from "./sound.js";
+import { playArchive } from "./archive.js";
 import { createDraft, HEIGHT, Navigation, nearby, owns, WIDTH } from "./model.js";
 import { renderPage } from "./views.js";
+import { playCompose } from "./compose.js";
 
 const stage = document.querySelector("#stage");
 const lobby = document.querySelector("#lobby");
@@ -8,11 +11,14 @@ const playerNode = document.querySelector("#player");
 const status = document.querySelector("#status");
 const logout = document.querySelector("#logout");
 const prompts = [...lobby.querySelectorAll("[data-station]")];
+const sound = lobbySound(window, document, document.querySelector("#mute"));
+const steps = footfalls(sound.play);
 const nav = new Navigation();
 const state = { items: [], actor: "", draft: null, nav };
 let csrf = "";
 let pending;
 let entering = false;
+let animation;
 let saving = false;
 let generation = 0;
 
@@ -57,6 +63,7 @@ function draw(focus = true) {
     const active = nav.page.name !== "lobby";
     lobby.hidden = active;
     surface.hidden = !active;
+    sound.setActive(!active);
     walk.setActive(!active);
     if (active) {
         surface.replaceChildren(renderPage(state, act));
@@ -90,17 +97,32 @@ async function interact(requestedStation) {
     entering = true;
     walk.setActive(false);
     const intent = ++generation;
-    tell("Opening the archive…");
+    tell(station === "archive" ? "Opening the archive…" : "");
     try {
         await load();
         if (intent !== generation) return;
         tell();
+        if (station === "archive") {
+            animation = new AbortController();
+            for (const prompt of prompts) prompt.hidden = true;
+            await playArchive(document.querySelector("#composeFilm"), walk.player, animation.signal, sound.play);
+            if (intent !== generation) return;
+        }
         if (station === "archive") open("archive");
-        else beginEdit();
+        else {
+            animation = new AbortController();
+            for (const prompt of prompts) prompt.hidden = true;
+            const played = await playCompose(stage, document.querySelector("#composeFilm"),
+                walk.player, animation.signal, sound.play);
+            if (intent !== generation) return;
+            beginEdit();
+            if (played) stage.animate([{ opacity: 0 }, { opacity: 1 }], 260);
+        }
     } catch (error) {
         if (generation === intent) tell(error.message);
     } finally {
         if (intent === generation) {
+            animation = null;
             entering = false;
             if (nav.page.name === "lobby") walk.setActive(true);
         }
@@ -109,6 +131,9 @@ async function interact(requestedStation) {
 
 function back() {
     if (nav.page.name === "lobby") {
+        animation?.abort();
+        sound.stopEffects();
+        animation = null;
         generation++;
         entering = false;
     }
@@ -230,6 +255,7 @@ const walk = window.createHallWalk({
     art: "/art/character/",
     onError: tell,
     onMove(player) {
+        steps(player);
         const station = nearby(player);
         for (const prompt of prompts) prompt.hidden = prompt.dataset.station !== station;
     },

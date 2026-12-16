@@ -391,6 +391,13 @@ can review the Creature model before finalizing the endpoints.
 We reused the Flask test helpers so we could check HTTP 422 and unchanged
 records and counters together. Testing the validator alone would miss writes.
 
+### 2026-12-15 — Align the API contract with the backend (jessiezhang218 and Codex)
+
+The original contract described a proposed Creature model that the backend
+rejects. We considered keeping it as a future design, but that would leave
+readers unsure which fields to send. We documented the current routes and
+separated request and response examples so clients can submit valid edits.
+
 ### 2026-12-14 — Creature model
 
 I made name, appearance, and habitat required.
@@ -409,6 +416,24 @@ archive. The planned model uses different fields, so reusing `records()`
 keeps the existing fields and archive order without guessing how to map them.
 For this small archive, a case-folded substring check on name and habitat
 keeps the search literal and avoids a second database query implementation.
+
+### 2026-12-15 — Backend CI (jessiezhang218 and Codex)
+
+jessiezhang218 approved a separate backend workflow for every push and
+pull request targeting `main`. A backend path filter could skip shared
+changes that affect the service. The job only needs `contents: read`.
+
+Python 3.12 matches the backend image. The existing unit tests use Mongomock,
+so a MongoDB service would add setup time without exercising more code.
+CI installs coverage separately from the runtime requirements and enforces
+80% coverage of backend code, excluding the tests. After both checks pass,
+Docker builds from the repository root because the Dockerfile copies paths
+that start with `backend/`.
+
+Docker Hub publishing and DigitalOcean deployment remain pending until the
+team agrees on the image repository, deployment target, persistent storage
+and who will configure GitHub Actions secrets. Future releases will run only
+after successful checks on pushes to `main`.
 
 ## 2026-12-15 — Game lobby layout
 
@@ -433,6 +458,31 @@ Fading the joystick alone still obscured the explorer near Compose.
 2026-12-15 — ShiqiWang1115, compact landscape layout. Size Log out from
 both the visible label and its sizing reference. Move it into the upper
 margin on short screens instead of shrinking the text or joystick.
+
+2026-12-15 — ShiqiWang1115 approved the rear-facing Compose preview in
+Jacky's watercolor hall. Keep the original hall and walker in place and
+draw the sequence on a temporary canvas. Separate the chair, desk and
+quill into layers so they can overlap the character correctly. A fixed
+starting point would make the character jump, so the approach starts
+at the player's feet and varies in duration. Escape restores the walker.
+If artwork cannot load, open the existing editor directly.
+
+2026-12-15 — ShiqiWang1115, Archive interaction. Share the Compose canvas,
+standing poses and cancellation flow from origin/sit (015c9f3). Store the
+two page turns as transparent frames instead of a full lobby movie so the
+explorer can approach from the player's actual position at the same scale.
+
+2026-12-15 — ShiqiWang1115, lobby sound preview.
+Use original, locally bundled shoe, paper, nib and room textures after the
+recording host was unreachable. Follow the walk phase and station animation
+frames instead of independent timers so stopping or cancelling stays quiet.
+Remember mute in browser storage and allow session-only mute if unavailable.
+
+2026-12-15 — ShiqiWang1115 approved the softer lobby mix. The original
+footsteps felt too heavy and the page turns sounded scratchy. Keep the
+lighter steps and gentler paper turns, with quill, ambience and timing
+unchanged. Serve the real WAV files in the browser test so missing clips
+are caught, and check that mute persists across a reload.
 
 ## 2026-12-15 — MongoDB architecture and storage selection (TonyyZhou)
 

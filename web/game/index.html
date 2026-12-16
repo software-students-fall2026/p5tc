@@ -13,16 +13,25 @@
 <body>
 <main id="stage">
   <section id="lobby" tabindex="-1" aria-label="Field Archives lobby">
-    <div class="station station-archive"><span>Archive</span>
-      <button type="button" data-station="archive" aria-label="Open Archive" aria-keyshortcuts="E" hidden>E</button>
+    <div class="station station-archive"><label for="openArchive">Archive</label>
+      <button type="button" id="openArchive" data-station="archive" aria-label="Open Archive" aria-keyshortcuts="E" hidden>E</button>
     </div>
     <div class="station station-compose"><span>Compose</span>
       <button type="button" data-station="compose" aria-label="Open Compose" aria-keyshortcuts="E" hidden>E</button>
     </div>
+    <canvas id="composeFilm" width="1672" height="941" aria-hidden="true" hidden></canvas>
     <div id="player" class="naturalist">
       <canvas id="sprite" width="384" height="512" role="img" aria-label="Field naturalist"></canvas>
     </div>
     <div id="stick" role="group" aria-label="Drag to walk"><div id="knob"></div></div>
+    <button id="mute" type="button" aria-label="Mute lobby" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+           stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none">
+        <path d="M3 9h4l5-4v14l-5-4H3z" stroke-linejoin="round"/>
+        <path class="waves" d="M16 9q3 3 0 6M19 6q6 6 0 12"/>
+        <path class="cross" d="M16 9l6 6m0-6-6 6"/>
+      </svg>
+    </button>
     <button id="logout" aria-label="Log out" hidden><span>Log out</span></button>
     <div class="hints">
       <span class="keys"><kbd>WASD</kbd> <kbd>↑ ← ↓ →</kbd> Move</span>

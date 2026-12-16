@@ -89,6 +89,8 @@ The isolated MongoDB integration tests below still use a local container.
 
 ## Lobby controls and sound
 
+Sign in to [Field Archives](http://localhost:8000/) to enter the watercolor lobby.
+
 - Hold **WASD** or the arrow keys to walk. Combine directions to move
   diagonally. Release the keys to finish the step and stop.
 - Drag the joystick with a mouse or finger. Drag farther to walk faster.
@@ -124,8 +126,8 @@ you leave the lobby or hide the tab.
 ## Frontend CI/CD
 
 The [frontend workflow](.github/workflows/frontend.yml) runs on pull
-requests targeting `main` and pushes to `main`. It tests the game and
-character separately from the demo lobby. Each Node.js 24 suite must
+requests targeting `main` and pushes to `main`. The game and character
+tests run separately from the lobby tests. Each Node.js 24 suite must
 reach 80% line coverage. After building the Docker image, the workflow
 compares SHA-256 checksums to verify that the packaged WAV files match
 the originals.
@@ -141,6 +143,7 @@ GitHub Actions secrets. Publishing fails before login if either is missing.
 
 ```sh
 node --test --experimental-test-coverage --test-coverage-include='web/game/*.js' --test-coverage-include='Assets/character/*.js' --test-coverage-lines=80 web/game/tests/*.test.js Assets/character/tests/*.test.mjs
+node --test --experimental-test-coverage --test-coverage-include='web/lobby/*.js' --test-coverage-lines=80 web/lobby/tests/*.test.mjs
 python -m pip install -r backend/requirements.txt
 python -m unittest discover -s backend/tests -v
 ```
@@ -210,31 +213,3 @@ includes the Waterpaint references supplied with the brief. The
 [pose studies](Assets/character/pose_prompts.md) and
 [walking cycles](Assets/character/walk_prompts.md) record the prompts and
 source sheets used for B.
-
-### Earlier lobby demo — The Fern Postern
-
-In this movement demo, the desk is on the left and the cabinet is on the
-right. Use the [full game](#play-on-localhost) to try the interactions.
-
-From the repository root, start the demo with Python 3.
-
-```sh
-python3 -m http.server 8081 --bind 127.0.0.1 --directory web/lobby
-```
-
-Open [the demo lobby](http://127.0.0.1:8081/) in a wide browser window.
-Use **WASD**, the arrow keys or the joystick to walk around the terrarium.
-Resize the window to check that the wizard stays on the same floor tile.
-The [pose sheet](http://127.0.0.1:8081/tests/poses.html) shows all five
-standing poses side by side.
-
-Press `Ctrl+C` in the terminal to stop the server.
-
-### Test the demo lobby
-
-From the repository root, run the movement and drawing tests with Node.js 24.
-They use the built-in test runner and need no package installation.
-
-```sh
-node --test --experimental-test-coverage --test-coverage-include='web/lobby/*.js' --test-coverage-lines=80 web/lobby/tests/*.test.mjs
-```

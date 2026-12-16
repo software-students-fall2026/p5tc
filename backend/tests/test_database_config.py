@@ -33,7 +33,9 @@ class DatabaseConfigTests(unittest.TestCase):
         """The mongo setting selects the PyMongo archives database."""
         self.environment["ARCHIVE_STORE"] = "mongo"
         self.assertIs(database(), self.mongo_client.return_value.archives)
-        self.mongo_client.assert_called_once()
+        self.mongo_client.assert_called_once_with(
+            "mongodb://mongodb:27017", serverSelectionTimeoutMS=5000
+        )
         self.mock_client.assert_not_called()
 
     def test_unsupported_store_fails_before_client_creation(self):

@@ -544,3 +544,97 @@ To stay in control of the implementation, Tony reviewed proposed changes
 and asked to see failing tests for invalid `ARCHIVE_STORE` values before
 approving the fix. He ran the final safeguards, backend tests and MongoDB
 integration tests himself on his Mac.
+
+## 2026-12-15 — Atlas Free for production and stable Flask sessions (TonyyZhou)
+
+Tony chose MongoDB Atlas Free for production. The DigitalOcean Droplet has
+one vCPU, 512 MB of RAM and 10 GB of disk. MongoDB 8's default WiredTiger
+cache target alone can take about half that RAM. Running MongoDB alongside
+Linux, Docker, Nginx and Gunicorn would leave little room for concurrent
+logins or restarts. A larger Droplet would cost more. Atlas keeps database
+memory and storage off this host, at the cost of a network dependency and
+the free tier's limits. Keep Mongomock as the local default and MongoDB 8
+in the existing Compose profile for persistent development and isolated
+integration tests. Neither local mode needs Atlas access.
+
+Production must explicitly select MongoDB and provide an Atlas hostname,
+app credentials and a stable Flask signing key. Use SRV with verified TLS.
+The Atlas user authenticates against `admin` and should have only
+`readWrite` on `archives` for indexes, seed data and player writes.
+Restrict Atlas network access to the Droplet. Keep the password separate
+from the connection string and supply real settings only at runtime.
+
+A random signing key on each startup logs players out during deployment.
+Keep Flask's signed cookies and reuse one independent signing key across
+restarts. This preserves sessions without running a Redis service. Require
+HTTPS for production cookies and keep local HTTP working. Tony requested
+failing tests with dummy settings before any application changes.
+
+## 2026-12-15 — Atlas startup checks and database errors (TonyyZhou)
+
+Tony independently ran all 8 safeguards and 31 backend tests on his Mac
+before this follow-up. All passed with 98.31% backend coverage. He also
+reported about 244 MB available on the Droplet after installing Docker.
+The team will keep MongoDB on Atlas Free and build images in GitHub Actions.
+
+Tony asked to keep credential-free local development while rejecting partial
+production setups. If any Atlas setting is present, require an explicit
+`APP_ENV`. This catches an omitted mode before the backend can select
+temporary storage. Requiring a mode unconditionally would break the existing
+local commands. The deployment still needs to pass the production settings
+to the container.
+
+Tony chose to reject weak signing keys after review showed that a nonempty
+check accepted the public example. Codex added checks for the placeholder,
+fewer than 32 characters, fewer than 8 distinct characters and repeated
+patterns. These catch common mistakes. Operators still need to generate
+an independent random key and keep it stable across restarts.
+
+Regression tests using dummy failures reproduced details in HTTP responses,
+logs and startup tracebacks. Tony asked to preserve useful input errors.
+Codex isolated database calls so startup stops with a fixed error and
+requests return 503 with a generic log entry. Keeping validation separate
+preserves field, ownership, revision and duplicate-name messages without
+trying to redact every possible driver error format.
+
+Codex ran the regression tests before editing the application. The final
+suite also covers errors raised during cursor iteration. After the changes,
+Codex ran 38 backend tests with 98.97% coverage. All passed. The Docker
+socket denied access, so this run did not verify live MongoDB integration.
+
+## 2026-12-15 — Manual Atlas verification from DigitalOcean (TonyyZhou)
+
+Tony chose Atlas Free over running MongoDB on the 512 MB Droplet. After
+Docker was installed, about 244 MB of RAM remained available. Hosting
+MongoDB on the same machine would leave little memory for Nginx and the
+Flask application, especially during concurrent logins or restarts.
+
+**Direct Atlas checks passed.** Tony confirmed the results on 2026-12-16.
+Using a temporary Python container on the Droplet, he authenticated over
+TLS and verified that the application account had only `readWrite` access
+to `archives`. He created a temporary collection and a unique index,
+inserted and read documents, verified that the index rejected duplicates,
+and updated and deleted records. He removed the temporary collection
+successfully after testing.
+
+## 2026-12-16 — Live Flask and Atlas verification on DigitalOcean (TonyyZhou)
+
+Tony built the backend Docker image on his Mac, transferred it to the
+Droplet over SSH and ran the Flask application factory twice with production
+settings against Atlas Free. The earlier Python container verified database
+access alone. Running the application image also checked that the packaged
+backend could initialize the archive and serve the login page.
+
+Both runs returned HTTP 200 for the login page and showed 20 creatures,
+34 directed relationships, zero users and an archive counter of 20. All
+three unique indexes were present. Tony compared the stored documents and
+indexes across runs and confirmed that the second initialization changed
+neither. In Atlas Data Explorer he confirmed that `archives` contained
+three collections.
+
+Tony independently ran the regression checks on his Mac. All 8 safeguards,
+38 backend tests and all three stages of the local MongoDB integration suite
+passed. Backend unit coverage was 98.97%. Black passed and pylint scored
+10/10.
+
+**Flask-to-Atlas initialization passed. Public website deployment is pending.**

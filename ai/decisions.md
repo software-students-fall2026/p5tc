@@ -410,6 +410,24 @@ keeps the existing fields and archive order without guessing how to map them.
 For this small archive, a case-folded substring check on name and habitat
 keeps the search literal and avoids a second database query implementation.
 
+### 2026-12-15 — Backend CI (jessiezhang218 and Codex)
+
+jessiezhang218 approved a separate backend workflow for every push and
+pull request targeting `main`. A backend path filter could skip shared
+changes that affect the service. The job only needs `contents: read`.
+
+Python 3.12 matches the backend image. The existing unit tests use Mongomock,
+so a MongoDB service would add setup time without exercising more code.
+CI installs coverage separately from the runtime requirements and enforces
+80% coverage of backend code, excluding the tests. After both checks pass,
+Docker builds from the repository root because the Dockerfile copies paths
+that start with `backend/`.
+
+Docker Hub publishing and DigitalOcean deployment remain pending until the
+team agrees on the image repository, deployment target, persistent storage
+and who will configure GitHub Actions secrets. Future releases will run only
+after successful checks on pushes to `main`.
+
 ## 2026-12-15 — Game lobby layout
 
 Owner: ShiqiWang1115 (layout). Codex kept the full 16:9 hall visible and

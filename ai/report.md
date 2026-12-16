@@ -143,7 +143,8 @@
 
 ### Jessie ([jessiezhang218](https://github.com/software-students-fall2026/p5tc/pull/9))
 
-<!-- Jessie writes here. -->
+I mainly worked on the backend API and helped connect the website to our database. My part included allowing users to search for creatures by name or habitat and look up individual creatures by ID. I used Codex to help write the code and run tests.While working on the creature detail endpoint, I noticed that the way Codex had placed the new code could cause a merge conflict with the search feature I had worked on earlier. All seven backend tests had already passed, so it would have been easy to overlook. I asked Codex to move the code to a different location and run the tests again. All seven tests passed again, and the merge check found no conflicts with my search branch.
+I was actually pretty proud of myself for catching that. When I first started using Codex, I probably would have assumed everything was fine as long as the tests passed. Over time, I became more familiar with our code and felt more confident making my own decisions. I also learned that knowing what to ask Codex and when to question its suggestions makes a big difference.
 
 ### Shiqi ([ShiqiWang1115](https://github.com/software-students-fall2026/p5tc/pull/12))
 

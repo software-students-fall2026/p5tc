@@ -182,6 +182,62 @@ class ProductionTests(ProductionCase):
                     self.assert_safe_startup_failure()
 
 
+class ReadinessTests(ProductionCase):
+    """Check database readiness independently of HTTP liveness."""
+
+    def setUp(self):
+        super().setUp()
+        self.http = create_app().test_client()
+        self.counters = self.client.archives.counters
+
+    def assert_readiness(self, code, status):
+        """Return only a fresh, public status without starting a session."""
+        response = self.http.get("/api/ready", base_url=HTTPS)
+        self.assertEqual(response.status_code, code)
+        self.assertEqual(response.get_json(), {"status": status})
+        self.assertTrue(response.cache_control.no_store)
+        self.assertNotIn("Set-Cookie", response.headers)
+
+    def test_ready_reads_existing_counter(self):
+        """Use the initialized database and project only the counter ID."""
+        with patch.object(
+            self.counters, "find_one", wraps=self.counters.find_one
+        ) as read:
+            self.assert_readiness(200, "ready")
+            read.assert_called_once_with({"_id": "slot"}, {"_id": 1})
+        self.mongo.assert_called_once()
+
+    def test_missing_counter_is_not_reseeded(self):
+        """A probe must not repair or initialize the database."""
+        self.counters.delete_one({"_id": "slot"})
+        self.assert_readiness(503, "unavailable")
+        self.assertIsNone(self.counters.find_one({"_id": "slot"}))
+
+    def test_container_head_probe_checks_the_database(self):
+        """The lightweight Compose probe must execute the read on every check."""
+        with patch.object(self.counters, "find_one") as read:
+            read.side_effect = [{"_id": "slot"}, OperationFailure(MARKER)]
+            for expected in (200, 503):
+                response = self.http.head("/api/ready")
+                self.assertEqual(response.status_code, expected)
+                self.assertEqual(response.data, b"")
+                self.assertTrue(response.cache_control.no_store)
+            self.assertEqual(read.call_count, 2)
+
+    def test_failure_is_private_and_recovery_is_detected(self):
+        """A query error must not affect liveness or expose driver details."""
+        failure = OperationFailure(MARKER, 13, {"detail": self.settings})
+        with patch.object(self.counters, "find_one", side_effect=failure) as read:
+            health = self.http.get("/api/health", base_url=HTTPS)
+            self.assertEqual(health.status_code, 200)
+            self.assertEqual(health.get_json(), {"status": "ok"})
+            read.assert_not_called()
+            with self.assertNoLogs("backend.app"):
+                self.assert_readiness(503, "unavailable")
+            read.assert_called_once()
+        self.assert_readiness(200, "ready")
+
+
 class SessionTests(ProductionCase):
     """Exercise real session cookies and error handling through Flask."""
 

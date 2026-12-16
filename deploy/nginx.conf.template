@@ -1,0 +1,83 @@
+user nginx;
+worker_processes 1;
+pid /var/run/nginx.pid;
+error_log /dev/stderr warn;
+
+events { worker_connections 256; }
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    server_tokens off;
+    sendfile on;
+    keepalive_timeout 15s;
+    client_max_body_size 1m;
+    limit_req_zone $binary_remote_addr zone=probes:1m rate=1r/s;
+
+    server {
+        listen 80;
+        server_name ${PUBLIC_IP};
+        if ($host != $server_name) { return 421; }
+        location ^~ /.well-known/acme-challenge/ {
+            root /var/www/p5tc;
+            try_files $uri =404;
+        }
+        location / { return 308 https://$server_name$request_uri; }
+    }
+
+    server {
+        listen 443 ssl;
+        server_name ${PUBLIC_IP};
+        if ($host != $server_name) { return 421; }
+        ssl_certificate /etc/letsencrypt/live/p5tc/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/p5tc/privkey.pem;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        absolute_redirect off;
+        root /usr/share/nginx/html;
+
+        # Resolve again after backend replacement. ACME stays up during outages.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        resolver_timeout 3s;
+        set $backend http://backend:8000;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 35s;
+        proxy_set_header Host $server_name;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Protocol "";
+        proxy_set_header X-Forwarded-SSL "";
+
+        location = / { proxy_pass $backend; }
+        location /auth/ { proxy_pass $backend; }
+        location = /api/ready {
+            limit_req zone=probes burst=5 nodelay;
+            limit_req_status 429;
+            proxy_pass $backend;
+        }
+        location /api/ { proxy_pass $backend; }
+        location = /check {
+            internal;
+            proxy_pass $backend/api/session;
+            proxy_pass_request_body off;
+            proxy_set_header Host $server_name;
+            proxy_set_header Content-Length "";
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Protocol "";
+            proxy_set_header X-Forwarded-SSL "";
+        }
+        location = /game { return 302 /game/; }
+        location /game/ {
+            auth_request /check;
+            error_page 401 = @signin;
+            error_page 500 = @unavailable;
+            add_header Cache-Control "private, no-store" always;
+            try_files $uri $uri/ =404;
+        }
+        location @signin { return 302 /auth/login; }
+        location @unavailable { return 503; }
+        location /art/ { try_files $uri =404; }
+        location / { return 404; }
+    }
+}

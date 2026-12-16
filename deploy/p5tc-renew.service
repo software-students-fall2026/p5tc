@@ -1,0 +1,13 @@
+[Unit]
+Description=Renew the Field Archives IP certificate and verify the HTTPS listener
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/opt/p5tc/current/release.conf
+Environment=PATH=/opt/p5tc-certbot/bin:/usr/bin:/bin
+ExecStart=/usr/bin/flock -n /opt/p5tc/release.lock /bin/bash /opt/p5tc/current/deploy/renew.sh
+TimeoutStartSec=20min
+PrivateTmp=true
+NoNewPrivileges=true

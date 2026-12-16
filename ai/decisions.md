@@ -653,3 +653,114 @@ secret is missing. Tag the verified image with the commit SHA and `latest`
 so teammates can pull a specific build or the latest one. Tony owns the
 backend and deployment.
 
+## 2026-12-16 — Manual production releases (TonyyZhou and Codex)
+
+Tony approved Phase 2 for the 512 MiB Droplet and reserved live operations
+for himself. Use the two Docker Hub images from one reviewed main commit.
+Compare each SHA tag with the digest printed by its CI push before writing
+the release settings. Tags can move, so Compose pulls by digest. Building on
+the host or running MongoDB there would compete with the app for RAM and
+disk. Keep the existing development stack separate. Phase 3 deployment
+automation and workflow changes are outside this change.
+
+Tony observed available RAM fall from 229 to 21 MiB with no app containers.
+Wait for stable headroom before rollout. Start with one synchronous Gunicorn
+worker so password hashes cannot run concurrently, one Nginx worker, bounded
+logs and container memory limits. These are initial budgets to measure under
+load, with lower throughput than the four-thread development command.
+
+## 2026-12-16 — Readiness and liveness (Codex, supervised by TonyyZhou)
+
+Tony requested regression tests first. All three returned 404 before the
+route existed. Keep liveness independent of Atlas. Read only the ID of the
+existing archive counter under a two-second driver deadline. A ping alone
+does not demonstrate archive read permission. A missing counter or a driver
+failure produces the same uncached 503 without exposing diagnostics. The
+probe never reinitializes storage or creates a new client.
+
+## 2026-12-16 — IP HTTPS and renewal (Codex, supervised by TonyyZhou)
+
+Tony requested public HTTPS without a paid domain. [Let's Encrypt's IP
+certificates](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability)
+last 160 hours. Use [Certbot 5.4+ with webroot](https://letsencrypt.org/2026/03/11/shorter-certs-certbot)
+and the existing Nginx image. A temporary challenge-only listener avoids
+starting HTTPS without a trusted certificate. Keep the webroot accessible
+on port 80 during renewals so a standalone ACME client never has to take
+the app offline. Resolve the backend through Docker DNS at request time
+to keep challenges working if Atlas or Gunicorn goes down.
+
+Run the host Certbot virtual environment from a twice-daily systemd timer.
+This avoids an additional persistent container and keeps the Docker socket
+out of the web container. The operator must update Certbot. Mount only
+the site's live and archive directories read-only so the relative links
+survive rotation. Compare the served certificate with the verified lineage
+on every timer run. A deploy hook alone could miss a failed reload once
+Certbot counts the certificate as renewed. Test Nginx before signaling it,
+then check the listener again. Tony will verify issuance, actual renewal,
+memory use and the live site independently.
+
+## 2026-12-16 — Server configuration (Codex, supervised by TonyyZhou)
+
+Fix production and MongoDB modes in Compose and load Atlas credentials and
+the stable Flask key from a root-only raw environment file on the Droplet.
+This avoids putting secrets in release metadata and preserves literal dollar
+signs in passwords. Docker administrators can still read the environment.
+File-based secrets inside the backend would require a separate application
+interface. Keep the six-setting interface from PR #21. The browser container
+receives only the public IP.
+
+## 2026-12-16 — Upgrade memory pressure on the Droplet (TonyyZhou and Codex)
+
+Tony confirmed that the drop from 229 to 21 MiB available RAM occurred
+during an automatic Ubuntu upgrade. The kernel OOM killer terminated
+`localedef` while no application containers were running. Tony independently
+enabled a temporary 1 GiB swap file. His subsequent snapshot showed about
+244 MiB of RAM available, 1 GiB of unused swap and 5 GB of disk free.
+These are host observations before deploying the application.
+
+Tony reserved swap for emergencies. Keep the 160 MiB Gunicorn and 32 MiB
+Nginx limits, including 32 MiB for the temporary Nginx listener that runs
+before the app. Set each container's combined RAM and swap limit equal
+to its RAM limit. Docker's default would allow additional swap on this
+host. Increasing the budgets or adding workers would leave less headroom
+for the OS, Docker and certificate renewal. A container may be killed if
+it reaches its limit. Verify cgroup enforcement and measure peak usage.
+
+Codex changed the recurring readiness probe to use a short HTTP HEAD
+request with Python's socket module. This retains the archive read while
+avoiding the larger HTTP client import on every probe. Check for active
+upgrades before manual pulls and restarts, and keep monitoring during
+normal traffic and renewal. Leave Ubuntu's update and swap settings to Tony.
+
+## 2026-12-16 — Manual installation and rollback (TonyyZhou and Codex)
+
+Tony's independent review found that the separate shell commands could
+continue to container recreation after a failed copy, validation or pull.
+Simulations reproduced all three cases. Use one operator-invoked installer
+for upgrades and rollback, with a directory per commit and a lock shared
+with renewal. Validate and pull before changing the live stack. Switch the
+active symlink only after Compose health and a local HTTPS readiness check.
+If startup fails, try to restore the previous release from cached images.
+This avoids a second permanent stack on a 458 MiB host. Container changes
+can still cause brief downtime and a failed recovery needs human intervention.
+
+Tony verified 271 MiB available after reboot, temporary 1 GiB host swap,
+5 GB free disk, Docker active and no failed systemd services. Keep the
+160 MiB backend limit, one worker and one thread, and the 32 MiB Nginx
+limit. Document reactivating only the verified existing swap file after
+reboot. Leave the host's persistent settings unchanged.
+
+## 2026-12-16 — Bootstrap and operator safeguards (TonyyZhou and Codex)
+
+Tony found that the previous smoke test checked bootstrap syntax but sent
+requests to the HTTPS stack's HTTP listener. Run the real challenge-only
+listener on its own loopback port, check the challenge and 404 responses,
+then remove it before the HTTPS tests. An intentionally exposed port
+passed both validation scripts when Python optimization was enabled.
+Use isolated Python for the assertions to ignore inherited optimization.
+
+Use Tony's existing SSH identity with strict host checking for all transfers.
+Abort credential entry if hidden input cannot be guaranteed. Verify a
+manual renewal dry run and the actual service before enabling its timer,
+so a schedule cannot mask a failed first renewal check.
+

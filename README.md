@@ -1,10 +1,17 @@
 # Magical Creature Field Archives
 
 [![Frontend CI/CD](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml)
+[![Backend CI](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml)
 
 Explore a watercolor study, browse numbered creature specimens and record
 how animals interact. The game uses HTML, CSS and browser JavaScript.
 Flask handles accounts, permissions and archive data.
+
+The team includes [Abyssjac](https://github.com/Abyssjac),
+[jessiezhang218](https://github.com/jessiezhang218),
+[ShiqiWang1115](https://github.com/ShiqiWang1115) and
+[TonyyZhou](https://github.com/TonyyZhou). See the
+[decision log](ai/decisions.md) and [team report](ai/report.md) (pending).
 
 ## Play on localhost
 
@@ -52,6 +59,25 @@ To stop the app and keep that volume, run
 `COMPOSE_DISABLE_ENV_FILE=1 docker compose --profile mongo down` in a POSIX
 shell or `docker compose --profile mongo down` in the same PowerShell session.
 Sign in again after restarting the backend.
+
+## Production on DigitalOcean
+
+Follow the [Phase 2 runbook](docs/production.md) for Mac validation, release
+selection, server setup, public-IP HTTPS, certificate renewal and rollback.
+The separate [production Compose file](compose.production.yaml) runs the
+[backend](https://hub.docker.com/r/tonyyzzz/p5tc-backend) and
+[web](https://hub.docker.com/r/tonyyzzz/p5tc-web) images from one reviewed
+commit by digest. Wait for both main-branch publications, including the
+pending backend publishing change, before attempting a release. Deployment
+is manual. No local database or build runs on the Droplet.
+
+`GET /api/health` checks HTTP liveness. [`GET /api/ready`](docs/api-contract.md#4-endpoint-summary)
+also checks read access to the initialized archive. Check both before
+opening the game. With the Compose plugin installed, run
+`python3 -m unittest discover -s deploy/tests -v` and
+`bash scripts/test_production.sh`. With Docker running, use
+`bash scripts/smoke_production.sh` to exercise the temporary HTTP listener
+and the production HTTPS configuration separately.
 
 ### Production backend with MongoDB Atlas Free
 

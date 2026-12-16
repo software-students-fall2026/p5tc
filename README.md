@@ -1,6 +1,5 @@
 # Magical Creature Field Archives
 
-[![Backend CI](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml)
 [![Frontend CI/CD](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml/badge.svg?branch=main)](https://github.com/software-students-fall2026/p5tc/actions/workflows/frontend.yml)
 
 Explore a watercolor study, browse numbered creature specimens and record
@@ -109,7 +108,8 @@ The isolated MongoDB integration tests below still use a local container.
 
 ## Backend CI and Docker Hub publishing
 
-On pull requests targeting `main` and pushes to `main`, Backend CI runs the
+On pull requests targeting `main` and pushes to `main`,
+[Backend CI](https://github.com/software-students-fall2026/p5tc/actions/workflows/backend.yml) runs the
 Python 3.12 unit tests, requires at least 80% backend coverage and builds
 `backend:ci`. Only successful pushes to `main` publish that same image to
 [tonyyzzz/p5tc-backend on Docker Hub](https://hub.docker.com/r/tonyyzzz/p5tc-backend).

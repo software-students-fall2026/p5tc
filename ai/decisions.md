@@ -640,19 +640,6 @@ passed. Backend unit coverage was 98.97%. Black passed and pylint scored
 
 **Flask-to-Atlas initialization passed. Public website deployment is pending.**
 
-## 2026-12-16 — Frontend CI and Docker Hub publishing (ShiqiWang1115)
-
-Run the Node 24 game and character tests separately from the lobby tests
-so combined coverage cannot hide a suite below 80% line coverage. Build
-on every PR to main and every push to main, including shared asset changes.
-Compare packaged WAV checksums with the source files before publishing.
-Publish only after all checks pass on a push to main. Fix the destination
-at `tonyyzzz/p5tc-web` so the team can review it in Git without configuring
-a separate repository variable. Fail before login if either Docker Hub
-secret is missing. Tag the verified image with the commit SHA and `latest`
-so teammates can pull a specific build or the latest one. Tony owns the
-backend and deployment.
-
 ## 2026-12-16 — Backend Docker Hub publishing (TonyyZhou)
 
 Tony approved extending Jessie's backend workflow after its tests, 80%
@@ -668,3 +655,17 @@ Publishing the full commit SHA before `latest` lets the team match both
 images to a commit even after `latest` moves. The publishing step checks
 both secrets before login, passes the token through standard input and
 removes its temporary Docker configuration on exit.
+
+## 2026-12-16 — Frontend CI and Docker Hub publishing (ShiqiWang1115)
+
+Run the Node 24 game and character tests separately from the lobby tests
+so combined coverage cannot hide a suite below 80% line coverage. Build
+on every PR to main and every push to main, including shared asset changes.
+Compare packaged WAV checksums with the source files before publishing.
+Publish only after all checks pass on a push to main. Fix the destination
+at `tonyyzzz/p5tc-web` so the team can review it in Git without configuring
+a separate repository variable. Fail before login if either Docker Hub
+secret is missing. Tag the verified image with the commit SHA and `latest`
+so teammates can pull a specific build or the latest one. Tony owns the
+backend and deployment.
+

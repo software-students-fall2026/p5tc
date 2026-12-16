@@ -154,7 +154,11 @@ I learned that I need to make my own decisions about what to build and whether i
 
 ### Jacky ([Abyssjac](https://github.com/software-students-fall2026/p5tc/pull/6))
 
-<!-- Jacky writes here. -->
+When using AI, I need to critically evaluate the technical approaches it chooses. For example, it initially used Pygame to build a desktop application and then attempted to deploy it to the web, introducing unnecessary complexity and potential compatibility issues. Since our project is intended to be a native web application, Pygame was not necessary in the first place.
+
+AI performs very well when handling small, self-contained logic tasks. However, when it comes to larger systems and their interactions, more explicit guidance on system architecture and integration is needed.
+
+Visual consistency and aesthetic quality also require clearly defined style guidelines and support from additional AI skills or specialized tools.
 
 ### Tony ([TonyyZhou](https://github.com/software-students-fall2026/p5tc/pull/23))
 

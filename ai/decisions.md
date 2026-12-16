@@ -451,3 +451,46 @@ the seed files unchanged and defer migrations and new dependencies.
 `mongo` selects PyMongo. Unsupported values raise `ValueError` before either
 client is created, so typos cannot silently select MongoDB. Tony reviewed
 the diff and independently ran all 19 backend tests. All passed.
+
+## 2026-12-15 — Isolated MongoDB tests (TonyyZhou)
+
+Tony chose a disposable Compose project for each integration run. Reusing
+the development volume could alter existing records, and Mongomock alone
+cannot verify MongoDB storage. The runner checks the server identity and
+empty database before startup and the volume's ownership before cleanup.
+Comparing both startups against the same database catches duplicate seeds
+and repeated embedded links.
+
+This Codex session could not access the Docker socket. Tony approved
+drafting the remaining tests and took on the live run himself. Direct
+duplicate inserts check constraints that Flask validation can mask. Two
+accounts exercise independent links through the existing API. To distinguish
+persistence from reseeding, the runner replaces the container, checks the
+same volume is mounted and compares the saved records' checksum before
+Flask initializes again.
+
+### 2026-12-15 — Local verification (TonyyZhou)
+
+Tony ran the safeguards (8/8 passed) and backend tests (19/19 passed).
+The first integration run stopped during the backend image build. Tony
+reproduced `Exec format error` (exit 126) with `python --version` in
+`python:3.12-slim` without project files, so he tried a fresh Docker Buildx
+builder and kept the Dockerfile unchanged.
+
+Tony ran `bash scripts/test_mongodb.sh` against MongoDB 8 with the fresh
+builder. All three stages passed (3/3 initialization, 4/4 indexes and
+storage, 2/2 index and persistence checks after recreation). He manually
+confirmed that the MongoDB container ID changed, the same database volume
+was retained, all temporary resources were removed and the script exited 0.
+
+## 2026-12-15 — AI tools and database development workflow (TonyyZhou)
+
+Tony chose the Codex extension in VS Code over running Codex in the
+terminal because he found it easier to review changes and follow the
+conversation in the editor. He also used ChatGPT to help plan the work
+and troubleshoot Docker issues.
+
+To stay in control of the implementation, Tony reviewed proposed changes
+and asked to see failing tests for invalid `ARCHIVE_STORE` values before
+approving the fix. He ran the final safeguards, backend tests and MongoDB
+integration tests himself on his Mac.

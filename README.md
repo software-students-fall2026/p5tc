@@ -26,16 +26,30 @@ COMPOSE_DISABLE_ENV_FILE=1 docker compose up --build --wait --no-deps game-clien
 ```
 
 The default uses shared, temporary Mongomock storage. A backend restart
-invalidates sessions and discards mock accounts and edits. The MongoDB
-profile keeps records in a named volume.
+invalidates sessions and discards mock accounts and edits.
+
+### Run the app with MongoDB 8
+
+For the isolated [integration tests](#isolated-mongodb-integration-tests),
+skip this section. The test script starts its own MongoDB instance.
+
+For persistent local data, start the stack from the repository root.
+`--profile mongo` starts the database and `ARCHIVE_STORE=mongo` selects it
+in Flask. Both settings are needed. Switching a running mock backend to
+MongoDB discards its temporary data.
 
 ```sh
 COMPOSE_DISABLE_ENV_FILE=1 ARCHIVE_STORE=mongo docker compose --profile mongo up --build --wait
 ```
 
 On PowerShell, set `$env:COMPOSE_DISABLE_ENV_FILE="1"` and
-`$env:ARCHIVE_STORE="mongo"` before running the MongoDB command. Use
-`docker compose --profile mongo down` to stop the stack while retaining the volume.
+`$env:ARCHIVE_STORE="mongo"` before running the `docker compose` part.
+Flask creates the indexes and inserts missing seed creatures on startup.
+The project's `archives` volume stores MongoDB data at `/data/db`.
+To stop the app and keep that volume, run
+`COMPOSE_DISABLE_ENV_FILE=1 docker compose --profile mongo down` in a POSIX
+shell or `docker compose --profile mongo down` in the same PowerShell session.
+Sign in again after restarting the backend.
 
 ## Explore
 
@@ -79,6 +93,41 @@ The [client](web/game/) consumes the [Flask service](backend/). The
 and 34 directed connections. Browse the
 [asset preview](Assets/asset_preview.html) and [manifest](Assets/AssetManifest.md).
 The [course instructions](instructions-agentic.md) describe the team deliverables.
+
+### Isolated MongoDB integration tests
+
+From the repository root on macOS or Linux, use Bash, Python 3 and a
+running Docker engine with the Compose plugin (including `up --wait`).
+The Docker daemon needs access to the checkout for a read-only test mount.
+The application stack can stay stopped. Use the same command on a CI runner
+with a local Docker daemon.
+
+```sh
+bash scripts/test_mongodb.sh
+```
+
+The script creates a fresh `p5tc-it-<uuid>` Compose project with its own
+network and volume and publishes no ports. It runs the tests in the backend
+image in three stages. Use the script for the full sequence because each
+stage needs the state left by the previous one.
+
+1. Verify that PyMongo reached the new MongoDB 8 container and the database
+   is empty. Check 20 creatures, 34 embedded links and the archive counter
+   against the fixtures, then confirm a second startup leaves them unchanged.
+2. Check unique indexes and duplicate-key rejection directly in MongoDB.
+   Use two Flask sessions to create and edit creatures, update one direction
+   of a relationship and confirm the reverse link survives its removal.
+3. Replace the MongoDB container, verify that its ID changed and its original
+   volume is mounted at `/data/db`, and recheck the indexes. Before Flask
+   initializes, compare the creatures, counters and account identities
+   against a checksum taken just before replacement. Sign back in and
+   verify that the next creature receives archive number 23.
+
+Expect three `OK` summaries and a zero exit code. The script exits nonzero
+on test or cleanup failure. On normal exit or Ctrl+C, it tears down its own
+project and checks the volume's ownership before requesting removal. A
+forced kill or Docker outage can leave test resources behind. Use the
+printed project name to identify them.
 
 ### Character B artwork
 

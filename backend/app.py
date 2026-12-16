@@ -23,11 +23,20 @@ class User(UserMixin):
 
 
 def database():
-    """Use the Compose network or a process-local test database."""
-    if os.getenv("ARCHIVE_STORE", "mock") == "mock":
+    """Select the configured archive storage backend."""
+    store = os.getenv("ARCHIVE_STORE", "mock")
+
+    if store == "mock":
         import mongomock
+
         return mongomock.MongoClient().archives
-    return MongoClient("mongodb://mongodb:27017", serverSelectionTimeoutMS=5000).archives
+
+    if store == "mongo":
+        return MongoClient(
+            "mongodb://mongodb:27017", serverSelectionTimeoutMS=5000
+        ).archives
+
+    raise ValueError("ARCHIVE_STORE must be 'mock' or 'mongo'.")
 
 
 def create_app(db=None):

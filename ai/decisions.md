@@ -433,3 +433,23 @@ Fading the joystick alone still obscured the explorer near Compose.
 2026-12-15 — ShiqiWang1115, compact landscape layout. Size Log out from
 both the visible label and its sizing reference. Move it into the upper
 margin on short screens instead of shrinking the text or joystick.
+
+## 2026-12-15 — MongoDB architecture and storage selection (TonyyZhou)
+
+Tony chose to keep outgoing relationships embedded in each source creature.
+One revision-checked document write saves the creature and its links
+atomically. Separate collections or logical databases would require extra
+coordination to preserve that behavior. Each direction keeps one independent
+free-text description under the source owner's control.
+
+Keep string IDs, case-insensitive unique creature names, the current API
+request and response formats, authentication, ownership and revision checks.
+These choices preserve existing client behavior and seed references. Leave
+the seed files unchanged and defer migrations and new dependencies.
+
+Tony chose two explicit `ARCHIVE_STORE` values. An unset variable defaults to
+`mock` (Mongomock), and `mongo` selects PyMongo. Reject any other value before
+creating either client so a typo cannot silently select MongoDB. This first
+step tests `database()` directly with both constructors mocked. Injecting a
+database into `create_app()` bypasses selection. The production change awaits
+Tony's review of the failing test.

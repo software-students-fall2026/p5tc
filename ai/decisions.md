@@ -436,20 +436,18 @@ margin on short screens instead of shrinking the text or joystick.
 
 ## 2026-12-15 — MongoDB architecture and storage selection (TonyyZhou)
 
-Tony chose to keep outgoing relationships embedded in each source creature.
-One revision-checked document write saves the creature and its links
-atomically. Separate collections or logical databases would require extra
-coordination to preserve that behavior. Each direction keeps one independent
-free-text description under the source owner's control.
+Tony and Jessie agreed to keep outgoing relationships embedded in each
+source creature. Tony owns creature and relationship storage. Jessie owns
+web integration. One revision-checked write saves a creature and its links
+atomically, avoiding coordination across collections or databases. Each
+source owner controls one free-text description per direction.
 
 Keep string IDs, case-insensitive unique creature names, the current API
 request and response formats, authentication, ownership and revision checks.
 These choices preserve existing client behavior and seed references. Leave
 the seed files unchanged and defer migrations and new dependencies.
 
-Tony chose two explicit `ARCHIVE_STORE` values. An unset variable defaults to
-`mock` (Mongomock), and `mongo` selects PyMongo. Reject any other value before
-creating either client so a typo cannot silently select MongoDB. This first
-step tests `database()` directly with both constructors mocked. Injecting a
-database into `create_app()` bypasses selection. The production change awaits
-Tony's review of the failing test.
+`database()` now defaults to `mock` when `ARCHIVE_STORE` is unset. Only
+`mongo` selects PyMongo. Unsupported values raise `ValueError` before either
+client is created, so typos cannot silently select MongoDB. Tony reviewed
+the diff and independently ran all 19 backend tests. All passed.

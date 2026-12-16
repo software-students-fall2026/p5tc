@@ -1,0 +1,42 @@
+name: Deploy to DigitalOcean
+
+"on":
+  push:
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'software-students-fall2026/p5tc' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      !github.event.deleted && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 35
+    concurrency:
+      group: p5tc-production
+      cancel-in-progress: false
+    env:
+      DROPLET_IP: ${{ vars.DROPLET_IP }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: deploy
+
+      - name: Verify both main publications and Docker Hub digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m deploy.automate verify
+
+      - name: Update the reviewed runtime and require HTTPS readiness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_HOST_KEY: ${{ vars.DEPLOY_HOST_KEY }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: python3 -m deploy.automate deploy

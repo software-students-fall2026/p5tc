@@ -1,4 +1,4 @@
-"""Manually install or restore one reviewed release on the Droplet."""
+"""Install or restore one reviewed release on the Droplet."""
 
 import argparse
 import fcntl
@@ -203,7 +203,7 @@ def activate(candidate, previous, ip, work):
         raise
 
 
-def install_release(root, sha, source=None, bootstrap=False):
+def install_release(root, sha, source=None, bootstrap=False, *, before_activate=None):
     """Install from a bundle or select an existing version for manual rollback."""
     if not re.fullmatch("[0-9a-f]{40}", sha):
         raise ValueError("Expected a full commit SHA")
@@ -238,6 +238,8 @@ def install_release(root, sha, source=None, bootstrap=False):
                 "Changing the production IP requires separate certificate setup"
             )
         preflight(candidate, bootstrap)
+        if before_activate is not None:
+            before_activate()
         if candidate != target:
             candidate.rename(target)
         activate(target, previous, ip, work)

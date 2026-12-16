@@ -3,15 +3,39 @@
 import os
 import re
 import secrets
+from contextlib import contextmanager
 from uuid import uuid4
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, session
-from flask_login import LoginManager, UserMixin, current_user, login_required, login_user, logout_user
+from flask_login import (
+    LoginManager,
+    UserMixin,
+    current_user,
+    login_required,
+    login_user,
+    logout_user,
+)
 from pymongo import MongoClient, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .archive import seed_rows, validate
+
+ATLAS_SETTINGS = ("MONGO_HOST", "MONGO_APP_USERNAME", "MONGO_APP_PASSWORD")
+EXAMPLE_SIGNING_KEY = "replace-with-an-independent-random-signing-key"
+
+
+class DatabaseUnavailable(RuntimeError):
+    """A safe error for failed database operations, including worker startup."""
+
+
+@contextmanager
+def _database_operation():
+    """Keep raw driver messages, details and chained exceptions out of logs."""
+    try:
+        yield
+    except Exception:
+        raise DatabaseUnavailable("The archive database is unavailable.") from None
 
 
 class User(UserMixin):
@@ -22,44 +46,154 @@ class User(UserMixin):
         self.username = row["username"]
 
 
-def database():
-    """Select the configured archive storage backend."""
+def _is_production():
+    """Allow implicit development only when no Atlas settings are present."""
+    mode = os.getenv("APP_ENV")
+    if mode is None:
+        if any(name in os.environ for name in ATLAS_SETTINGS):
+            raise ValueError("APP_ENV is required when Atlas settings are present.")
+        return False
+    if mode not in ("development", "production"):
+        raise ValueError("APP_ENV must be 'development' or 'production'.")
+    return mode == "production"
+
+
+def _required(name):
+    """Reject blank settings without logging values or trimming passwords."""
+    value = os.getenv(name)
+    if not value or not value.strip():
+        raise ValueError(f"{name} is required in production.")
+    return value
+
+
+def _atlas_database(injected):
+    """Accept only an Atlas hostname, with credentials separate from the URI."""
+    if os.getenv("ARCHIVE_STORE") != "mongo":
+        raise ValueError("ARCHIVE_STORE must be 'mongo' in production.")
+    host = _required("MONGO_HOST")
+    if not re.fullmatch(r"(?:[A-Za-z0-9-]+\.)+mongodb\.net", host):
+        raise ValueError("MONGO_HOST must be a bare Atlas hostname.")
+    username = _required("MONGO_APP_USERNAME")
+    password = _required("MONGO_APP_PASSWORD")
+    if injected is not None:
+        return injected
+    with _database_operation():
+        return MongoClient(
+            f"mongodb+srv://{host}",
+            username=username,
+            password=password,
+            authSource="admin",
+            tls=True,
+            serverSelectionTimeoutMS=5000,
+            maxPoolSize=5,
+        ).archives
+
+
+def database(injected=None):
+    """Validate production settings even when tests supply their own database."""
+    if _is_production():
+        return _atlas_database(injected)
+    if injected is not None:
+        return injected
+
     store = os.getenv("ARCHIVE_STORE", "mock")
 
     if store == "mock":
-        import mongomock
+        # Keep this development dependency out of the production worker.
+        import mongomock  # pylint: disable=import-outside-toplevel
 
-        return mongomock.MongoClient().archives
+        with _database_operation():
+            return mongomock.MongoClient().archives
 
     if store == "mongo":
-        return MongoClient(
-            "mongodb://mongodb:27017", serverSelectionTimeoutMS=5000
-        ).archives
+        with _database_operation():
+            return MongoClient(
+                "mongodb://mongodb:27017", serverSelectionTimeoutMS=5000
+            ).archives
 
     raise ValueError("ARCHIVE_STORE must be 'mock' or 'mongo'.")
 
 
-def create_app(db=None):
-    """Create a single local service. Restarting it invalidates login cookies."""
-    app = Flask(__name__)
-    app.config.update(SECRET_KEY=secrets.token_hex(32), SESSION_COOKIE_HTTPONLY=True,
-                      SESSION_COOKIE_SAMESITE="Lax", MAX_CONTENT_LENGTH=1024 * 1024)
-    if db is None:
-        db = database()
-    users, creatures = db.users, db.creatures
-    users.create_index("handle", unique=True)
-    creatures.create_index("canonical", unique=True)
-    creatures.create_index("archive_number", unique=True)
+def _production_key():
+    """Reject obvious mistakes. The operator must generate the key randomly."""
+    key = _required("FLASK_SECRET_KEY")
+    value = key.strip()
+    if (
+        len(value) < 32
+        or len(set(value)) < 8
+        or value.casefold() == EXAMPLE_SIGNING_KEY
+        or re.fullmatch(r"(.+)\1+", value)
+    ):
+        raise ValueError(
+            "FLASK_SECRET_KEY requires a fresh random key of at least 32 characters "
+            "with at least 8 distinct characters."
+        )
+    return key
+
+
+def _configure_session(app):
+    """Share a signing key across production workers and restarts."""
+    production = _is_production()
+    key = _production_key() if production else secrets.token_hex(32)
+    app.config.update(
+        SECRET_KEY=key,
+        SESSION_COOKIE_SECURE=production,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        MAX_CONTENT_LENGTH=1024 * 1024,
+    )
+
+
+def _initialize_archive(db):
+    """Create indexes and insert missing seeds before accepting requests."""
     seeds = list(seed_rows())
-    for row in seeds:
-        creatures.update_one({"_id": row["id"]}, {"$setOnInsert": dict(
-            row, canonical=row["name"].casefold())}, upsert=True)
-    db.counters.update_one({"_id": "slot"}, {"$max": {"value": len(seeds)}}, upsert=True)
+    with _database_operation():
+        db.users.create_index("handle", unique=True)
+        db.creatures.create_index("canonical", unique=True)
+        db.creatures.create_index("archive_number", unique=True)
+        for row in seeds:
+            db.creatures.update_one(
+                {"_id": row["id"]},
+                {"$setOnInsert": dict(row, canonical=row["name"].casefold())},
+                upsert=True,
+            )
+        db.counters.update_one(
+            {"_id": "slot"}, {"$max": {"value": len(seeds)}}, upsert=True
+        )
+
+
+def create_app(db=None):
+    """Create the Flask service and initialize the archive before serving."""
+    app = Flask(__name__)
+    _configure_session(app)
+    db = database(db)
+    _initialize_archive(db)
+    _register_auth(app, db.users)
+    _register_archive(app, db)
+
+    @app.errorhandler(DatabaseUnavailable)
+    def database_unavailable(_error):
+        app.logger.error("Archive database operation failed.")
+        message = "The archive is temporarily unavailable. Please try again later."
+        if request.path.startswith("/api/"):
+            return jsonify(error=message), 503
+        return message, 503
+
+    return app
+
+
+def _csrf():
+    return session.setdefault("csrf", secrets.token_hex(32))
+
+
+def _register_auth(app, users):
+    """Manage login, session loading and CSRF protection for all writes."""
     login = LoginManager(app)
 
     @login.user_loader
     def load_user(uid):
-        row = users.find_one({"_id": uid}, {"username": 1})
+        with _database_operation():
+            row = users.find_one({"_id": uid}, {"username": 1})
         return User(row) if row else None
 
     @login.unauthorized_handler
@@ -71,14 +205,13 @@ def create_app(db=None):
     @app.before_request
     def protect_writes():
         if request.method not in ("GET", "HEAD", "OPTIONS"):
-            supplied = request.headers.get("X-CSRF-Token") or request.form.get("csrf", "")
+            supplied = request.headers.get("X-CSRF-Token") or request.form.get(
+                "csrf", ""
+            )
             if not supplied or not secrets.compare_digest(
                 supplied.encode(), session.get("csrf", "").encode()
             ):
                 abort(403)
-
-    def csrf():
-        return session.setdefault("csrf", secrets.token_hex(32))
 
     @app.get("/")
     @login_required
@@ -104,23 +237,28 @@ def create_app(db=None):
                 if password != request.form.get("confirm"):
                     error = "Passwords do not match."
                 else:
-                    row = dict(_id=uuid4().hex, username=name, handle=handle,
-                               password_hash=generate_password_hash(password))
-                    try:
-                        users.insert_one(row)
-                    except DuplicateKeyError:
-                        error = "This name is already taken."
+                    row = {
+                        "_id": uuid4().hex,
+                        "username": name,
+                        "handle": handle,
+                        "password_hash": generate_password_hash(password),
+                    }
+                    with _database_operation():
+                        try:
+                            users.insert_one(row)
+                        except DuplicateKeyError:
+                            error = "This name is already taken."
             else:
-                row = users.find_one({"handle": handle})
+                with _database_operation():
+                    row = users.find_one({"handle": handle})
                 if not row or not check_password_hash(row["password_hash"], password):
                     error = "Incorrect username or password."
             if not error:
                 session.clear()
                 login_user(User(row))
                 return redirect("/game/")
-        return render_template(
-            "auth.jinja", signup=signup, error=error, csrf=csrf()
-        ), 400 if error else 200
+        page = render_template("auth.jinja", signup=signup, error=error, csrf=_csrf())
+        return page, 400 if error else 200
 
     @app.post("/auth/logout")
     @login_required
@@ -129,12 +267,25 @@ def create_app(db=None):
         session.clear()
         return jsonify(ok=True)
 
+
+def _register_archive(app, db):
+    """Keep input validation separate from archive storage errors."""
+    creatures = db.creatures
+
     def records():
-        return list(creatures.find({}, {"_id": 0, "canonical": 0}).sort("archive_number", 1))
+        with _database_operation():
+            return list(
+                creatures.find({}, {"_id": 0, "canonical": 0}).sort("archive_number", 1)
+            )
 
     def snapshot(key=""):
-        response = jsonify(items=records(), actor=current_user.id,
-                           username=current_user.username, csrf=csrf(), key=key)
+        response = jsonify(
+            items=records(),
+            actor=current_user.id,
+            username=current_user.username,
+            csrf=_csrf(),
+            key=key,
+        )
         response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -170,38 +321,60 @@ def create_app(db=None):
     @login_required
     def write(key=""):
         items = {row["id"]: row for row in records()}
+        payload = request.get_json()
         try:
-            row = validate(request.get_json(), items, key, current_user.id, current_user.username, 0)
-            row["canonical"] = row["name"].casefold()
-            if key:
-                result = creatures.replace_one(
-                    {"_id": key, "creator_id": current_user.id,
-                     "revision": int(request.headers.get("X-Revision", "0"))}, row)
-                if not result.matched_count:
-                    return jsonify(error="Entry changed. Reopen the archive before editing."), 409
-            else:
-                row["archive_number"] = db.counters.find_one_and_update(
-                    {"_id": "slot"}, {"$inc": {"value": 1}},
-                    return_document=ReturnDocument.AFTER)["value"]
-                creatures.insert_one(dict(row, _id=row["id"]))
-            return snapshot(row["id"]), 200 if key else 201
+            row = validate(
+                payload, items, key, current_user.id, current_user.username, 0
+            )
         except PermissionError as exc:
             return jsonify(error=str(exc)), 403
         except KeyError:
             return jsonify(error="Unknown specimen."), 404
-        except DuplicateKeyError:
-            return jsonify(error="Name already taken."), 409
         except ValueError as exc:
             return jsonify(error=str(exc)), 422
+        return save(row, key)
+
+    def save(row, key):
+        if key:
+            try:
+                revision = int(request.headers.get("X-Revision", "0"))
+            except ValueError:
+                return jsonify(error="X-Revision must be an integer."), 422
+
+        row["canonical"] = row["name"].casefold()
+        with _database_operation():
+            try:
+                if key:
+                    result = creatures.replace_one(
+                        {
+                            "_id": key,
+                            "creator_id": current_user.id,
+                            "revision": revision,
+                        },
+                        row,
+                    )
+                    if not result.matched_count:
+                        message = "Entry changed. Reopen the archive before editing."
+                        return jsonify(error=message), 409
+                else:
+                    counter = db.counters.find_one_and_update(
+                        {"_id": "slot"},
+                        {"$inc": {"value": 1}},
+                        return_document=ReturnDocument.AFTER,
+                    )
+                    row["archive_number"] = counter["value"]
+                    creatures.insert_one(dict(row, _id=row["id"]))
+            except DuplicateKeyError:
+                return jsonify(error="Name already taken."), 409
+        return snapshot(row["id"]), 200 if key else 201
 
     @app.get("/api/creatures/<key>")
     @login_required
     def creature_detail(key):
-        row = creatures.find_one({"_id": key}, {"_id": 0, "canonical": 0})
+        with _database_operation():
+            row = creatures.find_one({"_id": key}, {"_id": 0, "canonical": 0})
         if row is None:
             return jsonify(error="Unknown specimen."), 404
         response = jsonify(row)
         response.headers["Cache-Control"] = "no-store"
         return response
-
-    return app

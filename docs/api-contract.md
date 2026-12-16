@@ -178,6 +178,7 @@ returns `404` with this body.
 | 413 | Request body exceeds 1 MiB (HTML). |
 | 415 | Creature write uses an unsupported content type (HTML). |
 | 422 | Invalid fields, duplicate name detected during validation, invalid connection or non-integer `X-Revision`. |
+| 503 | A database operation failed. Reload the archive before retrying a write, since the change may already have been saved. |
 
 ## 8. Current limitations
 

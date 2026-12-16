@@ -53,6 +53,40 @@ To stop the app and keep that volume, run
 shell or `docker compose --profile mongo down` in the same PowerShell session.
 Sign in again after restarting the backend.
 
+### Production backend with MongoDB Atlas Free
+
+The local Compose commands above keep using Mongomock or local MongoDB 8.
+For production, supply all six settings in [env.example](env.example) to
+the backend process at runtime. The example contains dummy values. The
+application does not load a file automatically. Keep real values out of
+source control, Docker images, prompts and logs.
+
+- Set `APP_ENV=production` and `ARCHIVE_STORE=mongo` explicitly. If any of
+  `MONGO_HOST`, `MONGO_APP_USERNAME` or `MONGO_APP_PASSWORD` is present,
+  even if blank, omitting `APP_ENV` stops startup. With none of these
+  settings, omitting `APP_ENV` still selects development. Production
+  rejects mock storage and missing or blank settings.
+- Use the Atlas cluster hostname alone for `MONGO_HOST`, such as
+  `cluster0.example.mongodb.net`. Omit the URI scheme, credentials, port
+  and query string. PyMongo uses SRV discovery and TLS certificate and
+  hostname verification.
+- In Atlas, restrict network access to the Droplet's outbound IP. Give
+  the application database user only `readWrite` on `archives` and restrict
+  it to the intended cluster. Supply its username and unencoded password
+  as `MONGO_APP_USERNAME` and `MONGO_APP_PASSWORD`. Atlas authenticates the
+  user against `admin`. The backend creates indexes and seeds `archives`
+  at startup using the same account.
+- Serve the site over HTTPS. Use a separate, randomly generated
+  `FLASK_SECRET_KEY` with at least 32 bytes of randomness and keep it
+  stable across workers and deployments. Startup rejects the example
+  key, repeated patterns and keys with fewer than 32 characters or
+  8 distinct characters after trimming outer whitespace. These checks
+  cannot verify randomness. Replacing the key invalidates existing login
+  cookies. Production cookies use `Secure`, `HttpOnly` and `SameSite=Lax`.
+
+The backend unit tests use dummy settings and simulate the Atlas client.
+The isolated MongoDB integration tests below still use a local container.
+
 ## Explore
 
 - Walk with WASD or the arrow keys, or drag the joystick with a mouse or

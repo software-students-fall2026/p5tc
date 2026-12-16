@@ -103,6 +103,16 @@ test("native station buttons and E use the same nearby station and open it only 
         requestAnimationFrame(callback) { assert(!tick); tick = callback; return 1; },
         cancelAnimationFrame() { tick = null; },
     });
+    const heard = [];
+    view.fetch = async url => ({ ok: true, arrayBuffer: async () => url });
+    view.AudioContext = class {
+        state = "running";
+        decodeAudioData(path) { return path; }
+        createGain() { return { gain: { setTargetAtTime() {} }, connect() {} }; }
+        createBufferSource() {
+            return { connect() {}, stop() {}, start() { heard.push(this.buffer); } };
+        }
+    };
     const items = [
         { id: "fox", name: "Fox", archive_number: 1, portrait: "lantern_fox_portrait_v001.png",
             tags: [], outgoing: [{ source: "fox", target: "moth", description: "Follows" }] },
@@ -229,6 +239,8 @@ test("native station buttons and E use the same nearby station and open it only 
     run(1);
     await settle();
     assert(film.hidden && !tick);
+    assert.deepEqual(heard.filter(path => path.includes("page")),
+        ["./audio/page0.wav", "./audio/page0.wav", "./audio/page1.wav"]);
     const pages = draws.filter(d => d.path.includes("archive_pages"));
     assert.equal(pages.at(-1).y, 800);
     assert(pages.some(d => d.y === 0));
@@ -277,6 +289,7 @@ test("native station buttons and E use the same nearby station and open it only 
     await settle();
     assert(film.hidden && !tick);
     assert.equal(fades, 1);
+    assert.equal(heard.filter(path => path.includes("quill")).length, 1);
     for (const { image, x, y, width, height, destination } of draws) {
         assert(x >= 0 && x + width <= image.naturalWidth);
         assert(y >= 0 && y + height <= image.naturalHeight);

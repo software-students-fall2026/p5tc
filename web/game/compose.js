@@ -147,7 +147,7 @@ async function loadArt() {
     return images;
 }
 
-export async function playCompose(stage, canvas, player, signal) {
+export async function playCompose(stage, canvas, player, signal, play = () => {}) {
     // Missing artwork must never block the editor.
     const images = await loadArt().catch(() => null);
     if (!images || signal.aborted) return false;
@@ -171,7 +171,13 @@ export async function playCompose(stage, canvas, player, signal) {
                 try {
                     const t = start.time + Math.round((now - began) / 40) * 40;
                     if (t >= 5220) return resolve(true);
-                    if (last !== t) draw(ctx, images, start, t);
+                    if (last !== t) {
+                        draw(ctx, images, start, t);
+                        if (t < 730 && t - start.time >= 380 &&
+                            Math.floor((t - start.time) / 380) !== Math.floor((last - start.time) / 380)) play("step");
+                        if (last < 2040 && t >= 2040 && t < 2220) play("step");
+                        if (last < 3890 && t >= 3890 && t < 4010) play("quill");
+                    }
                     last = t;
                     stage.style.opacity = String(1 - 2 * ease((t - 4960) / 520));
                     id = window.requestAnimationFrame(step);

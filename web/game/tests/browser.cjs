@@ -6,6 +6,8 @@ const { chromium } = require("playwright");
 
 const root = join(__dirname, "..", "..", "..");
 const base = "https://field-archives.test";
+const sounds = ["step0", "step1", "step2", "step3", "page0", "page1", "quill", "room"]
+    .map(name => `/game/audio/${name}.wav`);
 const files = new Map([
     ["/game/", ["web/game/index.html", "text/html"]],
     ["/game/archive.js", ["web/game/archive.js", "application/javascript"]],
@@ -13,8 +15,9 @@ const files = new Map([
     ["/game/fonts/Mali-SemiBold.ttf", ["web/game/fonts/Mali-SemiBold.ttf", "font/ttf"]],
     ["/game/walking.css", ["Assets/character/walking.css", "text/css"]],
     ["/game/walking.js", ["Assets/character/walking.js", "application/javascript"]],
-    ...["app", "compose", "model", "views"].map(name => [`/game/${name}.js`,
+    ...["app", "compose", "model", "sound", "views"].map(name => [`/game/${name}.js`,
         [`web/game/${name}.js`, "application/javascript"]]),
+    ...sounds.map(path => [path, ["web" + path, "audio/wav"]]),
 ]);
 
 function row(id, name, creator, slot, outgoing = []) {
@@ -44,6 +47,13 @@ async function run() {
         const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: true });
         const errors = [];
         page.on("pageerror", error => errors.push(error.message));
+        const loadedSounds = new Set();
+        page.on("response", response => {
+            const path = new URL(response.url()).pathname;
+            if (response.ok() && response.headers()["content-type"] === "audio/wav") {
+                loadedSounds.add(path);
+            }
+        });
         const items = [
             row("fox", "Lantern Fox", "player", 1, [{ source: "fox", target: "moth", description: "" }]),
             row("moth", "Glimmer Moth", "system", 2, [{ source: "moth", target: "fox", description: "Moth note" }]),
@@ -268,11 +278,24 @@ async function run() {
         const panels = await profile.boundingBox();
         assert.ok(panels.height > box.height * 0.75);
         await page.keyboard.press("Escape");
+        assert.deepEqual(loadedSounds, new Set(sounds));
+        const mute = page.getByRole("button", { name: "Mute lobby", exact: true });
+        assert.equal(await mute.getAttribute("aria-pressed"), "false");
+        await mute.click();
+        assert.equal(await mute.getAttribute("aria-pressed"), "true");
+        await page.reload();
+        await logout.waitFor();
+        assert.equal(await mute.getAttribute("aria-pressed"), "true");
+        assert.equal(await mute.getAttribute("title"), "Unmute lobby");
+        const room = page.waitForResponse(base + "/game/audio/room.wav");
+        await mute.click();
+        assert.equal(await mute.getAttribute("aria-pressed"), "false");
+        assert.ok((await room).ok());
         await logout.click();
         await page.waitForURL(base + "/auth/login");
         assert.equal(logouts, 1);
         assert.deepEqual(errors, []);
-        console.log("Browser checks passed for movement, stations, saving, resize and logout");
+        console.log("Browser checks passed for movement, stations, saving, resize, sound, mute reload and logout");
     } finally {
         await browser.close();
     }
